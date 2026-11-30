@@ -1,3 +1,4 @@
+import { PickerField, isPickerType } from "./pickers";
 import React from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import Alert from "@mui/material/Alert";
@@ -55,6 +56,10 @@ Btn.displayName = "Btn";
 // options: [{ value, label }]. An option with value "" is shown as the "nothing chosen" line.
 // error: the message to show (a string). helper: a hint shown when there is no error.
 export const Field = ({ label, error, helper, options, multiline, rows, onChange, inputProps, InputLabelProps, SelectProps, wide, className = "", ...rest }) => {
+  if (isPickerType(rest.type)) {
+    const { type, value, id, disabled, fullWidth, sx, required, name } = rest;
+    return <PickerField kind={type} label={label} value={value} onChange={onChange} error={error} helper={helper} id={id} disabled={disabled} wide={wide} className={className} fullWidth={fullWidth !== false} sx={sx} inputProps={inputProps} required={required} name={name} />;
+  }
   const isSelect = Array.isArray(options);
   const hasBlank = isSelect && options.some((o) => o.value === "");
   return (

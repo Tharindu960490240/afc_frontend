@@ -1,2 +1,6 @@
-Copy the src folder over your frontend src folder (do not delete anything).
-New screens: Student applications (agents and staff), Application settings (administrator).
+1. Copy the src folder over your frontend src folder (do not delete anything).
+2. Install the date and time picker packages, then commit package.json and package-lock.json (Vercel needs them):
+     npm install @mui/x-date-pickers@^7.29.4 dayjs@^1.11.13
+3. Every date, time and date-time field now uses the MUI X pickers (DD/MM/YYYY, 12-hour time).
+   The calendar opens from the icon in the field; typing also works.
+Note: the DOB field on SignUp.js is still a native date input (file was supplied separately).

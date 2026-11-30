@@ -3,6 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowBack } from "@mui/icons-material";
 
 import "../../styles/adminPages.css";
+import "../../styles/application.css";
+import Step from "@mui/material/Step";
+import StepButton from "@mui/material/StepButton";
+import StepLabel from "@mui/material/StepLabel";
+import Stepper from "@mui/material/Stepper";
 import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 import { formatDate, formatDateTime } from "../admin/shared";
@@ -284,13 +289,18 @@ const StudentApplicationForm = ({ role }) => {
       {!cfg.can_submit && <Notice severity="warning" sx={{ mb: 2 }}>{cfg.blocked_reason} You can read the form but not submit it yet.</Notice>}
       {infoNote && <Notice severity="warning" sx={{ mb: 2 }} title="AFC needs more information">{infoNote.note}</Notice>}
 
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }} role="tablist" aria-label="Steps">
+      <Stepper activeStep={step} alternativeLabel nonLinear className="app-steps" aria-label="Progress" sx={{ mb: 2.5 }}>
         {titles.map((t, n) => (
-          <Btn key={t} kind={n === step ? "primary" : "outline"} onClick={() => go(n)} disabled={busy} aria-current={n === step ? "step" : undefined}>
-            {n + 1}. {t}{stepHasError(n) ? " (check)" : ""}
-          </Btn>
+          <Step key={t} completed={n < step && !stepHasError(n)}>
+            <StepButton onClick={() => go(n)} disabled={busy} optional={stepHasError(n) ? <span style={{ color: "#b3261e", fontSize: 12 }}>Check this step</span> : null}>
+              <StepLabel error={stepHasError(n)}>{t}</StepLabel>
+            </StepButton>
+          </Step>
         ))}
-      </div>
+      </Stepper>
+      <p className="app-step-mobile">
+        Step {step + 1} of {titles.length}: <strong>{titles[step]}</strong>
+      </p>
 
       {Object.keys(errors).length > 0 && (
         <Notice severity="error" sx={{ mb: 2 }} title="Please check these answers">
