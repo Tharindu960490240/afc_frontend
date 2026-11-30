@@ -18,19 +18,19 @@ const TYPES = [
   { value: "VET", label: "VET (nationally recognised course)" },
   { value: "ELICOS", label: "ELICOS (General English)" },
 ];
-const EMPTY = { code: "", name: "", specialisation: "", course_type: "VET", cricos_code: "", duration_weeks: "", tuition_fee: "", material_fee: "", enrolment_fee: "", entry_requirements: "", campus_ids: [], active: true };
+const EMPTY = { code: "", name: "", specialisation: "", course_type: "VET", cricos_code: "", duration_weeks: "", tuition_weeks: "", holiday_weeks: "", weekly_hours: "", study_mode: "", tuition_fee: "", material_fee: "", enrolment_fee: "", entry_requirements: "", campus_ids: [], active: true };
 
 const toForm = (c) => ({
   code: c.code || "", name: c.name, specialisation: c.specialisation || "", course_type: c.course_type, cricos_code: c.cricos_code || "",
-  duration_weeks: c.duration_weeks ?? "", tuition_fee: c.tuition_fee ?? "", material_fee: c.material_fee ?? "", enrolment_fee: c.enrolment_fee ?? "", entry_requirements: c.entry_requirements || "",
+  duration_weeks: c.duration_weeks ?? "", tuition_weeks: c.tuition_weeks ?? "", holiday_weeks: c.holiday_weeks ?? "", weekly_hours: c.weekly_hours ?? "", study_mode: c.study_mode || "", tuition_fee: c.tuition_fee ?? "", material_fee: c.material_fee ?? "", enrolment_fee: c.enrolment_fee ?? "", entry_requirements: c.entry_requirements || "",
   campus_ids: (c.campus_ids || []).map(Number), active: c.active,
 });
 
 // Everything the API needs; blank boxes are left out so they stay empty.
 const toPayload = (f) => {
   const p = { name: f.name.trim(), course_type: f.course_type, campus_ids: f.campus_ids, active: f.active };
-  ["code", "specialisation", "cricos_code", "entry_requirements"].forEach((k) => { if (String(f[k]).trim()) p[k] = String(f[k]).trim(); });
-  ["duration_weeks", "tuition_fee", "material_fee", "enrolment_fee"].forEach((k) => { if (String(f[k]).trim() !== "") p[k] = Number(f[k]); });
+  ["code", "specialisation", "cricos_code", "entry_requirements", "study_mode"].forEach((k) => { if (String(f[k]).trim()) p[k] = String(f[k]).trim(); });
+  ["duration_weeks", "tuition_weeks", "holiday_weeks", "weekly_hours", "tuition_fee", "material_fee", "enrolment_fee"].forEach((k) => { if (String(f[k]).trim() !== "") p[k] = Number(f[k]); });
   return p;
 };
 
@@ -145,6 +145,10 @@ const Courses = ({ role }) => {
               <Field label="Specialisation (if any)" wide value={f.specialisation} error={errors.specialisation} inputProps={{ maxLength: 200 }} onChange={(e) => set({ specialisation: e.target.value })} />
               <Field label="CRICOS course code" value={f.cricos_code} inputProps={{ maxLength: 20 }} onChange={(e) => set({ cricos_code: e.target.value })} />
               <Field label="Duration (weeks)" type="number" value={f.duration_weeks} error={errors.duration_weeks} onChange={(e) => set({ duration_weeks: e.target.value })} />
+              <Field label="Tuition weeks" type="number" value={f.tuition_weeks} error={errors.tuition_weeks} onChange={(e) => set({ tuition_weeks: e.target.value })} helper="Printed on the Letter of Offer" />
+              <Field label="Holiday breaks (weeks)" type="number" value={f.holiday_weeks} error={errors.holiday_weeks} onChange={(e) => set({ holiday_weeks: e.target.value })} />
+              <Field label="Scheduled weekly hours" type="number" value={f.weekly_hours} error={errors.weekly_hours} onChange={(e) => set({ weekly_hours: e.target.value })} />
+              <Field label="Study mode" value={f.study_mode} inputProps={{ maxLength: 200 }} onChange={(e) => set({ study_mode: e.target.value })} helper="For example: Face-to-face & Online-based training" />
               <Field label="Tuition fee (AUD)" type="number" value={f.tuition_fee} error={errors.tuition_fee} onChange={(e) => set({ tuition_fee: e.target.value })} />
               <Field label="Material fee (AUD)" type="number" value={f.material_fee} error={errors.material_fee} onChange={(e) => set({ material_fee: e.target.value })} />
               <Field label="Enrolment fee (AUD)" type="number" value={f.enrolment_fee} error={errors.enrolment_fee} onChange={(e) => set({ enrolment_fee: e.target.value })} helper="AUD 250, non-refundable, for every qualification" />

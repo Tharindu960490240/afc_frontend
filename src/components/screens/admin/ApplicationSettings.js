@@ -13,12 +13,13 @@ import {
 import { getHomeRoute } from "../../../const/roles";
 import { Badge, Btn, CheckField, Field, Notice, Panel } from "../../ui";
 
-const FIELDS = ["student_name", "ref_no", "course", "cricos_code", "campus", "start_date", "duration_weeks", "tuition_fee", "material_fee", "enrolment_fee", "total_fee", "conditions", "signer_name", "signer_title", "date", "date_of_birth", "passport_number", "coe_number"];
+const FIELDS = ["student_name", "ref_no", "course", "cricos_code", "campus", "start_date", "duration_weeks", "tuition_fee", "material_fee", "enrolment_fee", "total_fee", "conditions", "signer_name", "signer_title", "first_name", "student_address", "date", "date_of_birth", "passport_number", "coe_number"];
 
 // Wording and rules for student applications. AFC can change these without a developer.
 const ApplicationSettings = ({ role }) => {
   const [data, setData] = useState(null);
   const [s, setS] = useState(null);
+  const [locText, setLocText] = useState("");
   const [types, setTypes] = useState([]);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,7 @@ const ApplicationSettings = ({ role }) => {
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
   const showMessage = (message, severity = "success") => setSnackbar({ open: true, message, severity });
 
-  const apply = useCallback((d) => { setData(d); setS(d.settings); setTypes(d.doc_types.map((t) => ({ key: t.key, label: t.label, required: t.required, active: t.active }))); }, []);
+  const apply = useCallback((d) => { setData(d); setS(d.settings); setLocText(Object.entries(d.settings.loo_campus_locations || {}).map(([k, v]) => `${k}: ${v}`).join("\n")); setTypes(d.doc_types.map((t) => ({ key: t.key, label: t.label, required: t.required, active: t.active }))); }, []);
   const load = useCallback(async () => {
     const res = await getApplicationSettings();
     if (res.success) apply(res.data); else showMessage(res.message || "Could not load the settings.", "error");
@@ -44,7 +45,8 @@ const ApplicationSettings = ({ role }) => {
     showMessage(res.message || "Could not save.", "error");
     return false;
   };
-  const saveSettings = () => run(() => saveApplicationSettings({ ...s, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
+  const campusLocations = () => Object.fromEntries(locText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ""]; }).filter(([, v]) => v));
+  const saveSettings = () => run(() => saveApplicationSettings({ ...s, loo_campus_locations: campusLocations(), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
   const saveTypes = () => run(() => saveDocumentTypes(types.map((t) => ({ ...(t.key ? { key: t.key } : {}), label: t.label.trim(), required: t.required && t.active, active: t.active }))), "Document list saved.");
   const sendForm = async () => {
     if (formLabel.trim().length < 3) return setErrors({ label: "Name the form" });
@@ -96,14 +98,22 @@ const ApplicationSettings = ({ role }) => {
       <Panel style={{ marginTop: 16 }}>
         <h2 style={{ marginTop: 0 }}>Letter of Offer and Verification of Enrolment</h2>
         <p className="app-hint">
-          The wording below is a placeholder until AFC supplies its own. Letters cannot be issued until you tick "confirmed" after the wording is final.
-          Fields in double curly brackets are filled in for each student: {FIELDS.map((f) => `{{${f}}}`).join(", ")}.
+          This is AFC's Letter of Offer and Student Agreement (Onshore V3.2). The covering letter, the "accepting this offer" page with the bank details, and the terms are printed as written here.
+          The student's details, the course and fee tables and the payment schedule are filled in for each student. Letters cannot be issued until you tick "confirmed".
+          Fields in double curly brackets in the covering letter are filled in for each student: {FIELDS.map((f) => `{{${f}}}`).join(", ")}.
         </p>
         <div className="field-grid">
           <Field label="Signed by (name)" value={s.loo_signer_name || ""} error={errors.loo_signer_name} onChange={(e) => set({ loo_signer_name: e.target.value })} />
           <Field label="Signed by (position)" value={s.loo_signer_title || ""} error={errors.loo_signer_title} onChange={(e) => set({ loo_signer_title: e.target.value })} />
-          <Field label="Conditions of the offer" wide multiline rows={4} value={s.loo_conditions || ""} error={errors.loo_conditions} onChange={(e) => set({ loo_conditions: e.target.value })} />
-          <Field label="Letter of Offer text" wide multiline rows={16} value={s.loo_template || ""} error={errors.loo_template} onChange={(e) => set({ loo_template: e.target.value })} />
+          <Field label="Number of payments" type="number" value={(s.loo_instalments || {}).count ?? ""} error={errors.loo_instalments} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), count: e.target.value } })} helper="Tuition is split evenly. Courses of 25 weeks or less are one payment." />
+          <Field label="Weeks between payments" type="number" value={(s.loo_instalments || {}).every_weeks ?? ""} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), every_weeks: e.target.value } })} helper="The first payment is due now. Staff can change every date on each letter." />
+          <Field label="Study location for each campus (one per line, Campus: address)" wide multiline rows={3} value={locText} error={errors.loo_campus_locations} onChange={(e) => setLocText(e.target.value)} />
+          <Field label="Conditions of entry (printed in the special notes)" wide multiline rows={4} value={s.loo_conditions || ""} error={errors.loo_conditions} onChange={(e) => set({ loo_conditions: e.target.value })} />
+          <Field label="Covering letter" wide multiline rows={16} value={s.loo_template || ""} error={errors.loo_template} onChange={(e) => set({ loo_template: e.target.value })} />
+          <Field label="Accepting this offer, and the bank details" wide multiline rows={14} value={s.loo_accepting || ""} error={errors.loo_accepting} onChange={(e) => set({ loo_accepting: e.target.value })}
+            helper='A line starting "# " is a heading, "- " a bullet, "|| a | b" a table row, and a blank line starts a new paragraph.' />
+          <Field label="Terms and conditions (everything after the payment schedule)" wide multiline rows={24} value={s.loo_terms || ""} error={errors.loo_terms} onChange={(e) => set({ loo_terms: e.target.value })}
+            helper='"# " heading, "## " bold line, "- " bullet, "| a | b" table row (the first row is the header), blank line between paragraphs. The signature boxes are added after this text.' />
           <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })} />
           <CheckField wide label="AFC has confirmed this wording. Letters can now be issued." checked={Boolean(s.letters_confirmed)} onChange={(on) => set({ letters_confirmed: on })} />
         </div>

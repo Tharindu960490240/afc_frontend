@@ -1,6 +1,2 @@
-Copy the src folder over your frontend src folder.
-Then delete these 3 files, because the pages were removed (App.js no longer uses them):
-  src/components/screens/admin/Registrations.js
-  src/components/screens/admin/Agents.js
-  src/components/screens/admin/AgentDetail.js
-(Leaving them does no harm, but they are no longer used.)
+Copy the src folder over your frontend src folder (do not delete anything).
+New screens: Student applications (agents and staff), Application settings (administrator).

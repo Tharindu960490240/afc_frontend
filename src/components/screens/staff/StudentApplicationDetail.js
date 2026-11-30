@@ -105,12 +105,26 @@ const StudentApplicationDetail = ({ role }) => {
     app.wants_credit && "The student wants to apply for credit transfer or RPL. Ask the agent for the Credit Transfer / RPL form.",
   ].filter(Boolean);
 
+  const det = form.details || {};
+  const setDet = (patch) => setForm((f) => ({ ...f, details: { ...(f.details || {}), ...patch } }));
+  const setRow = (i, patch) => setForm((f) => ({ ...f, schedule: f.schedule.map((r, n) => (n === i ? { ...r, ...patch } : r)) }));
+  const addRow = () => setForm((f) => ({ ...f, schedule: [...(f.schedule || []), { due: "", tuition: "", material: 0 }] }));
+  const money = (v) => `$${Number(v || 0).toLocaleString("en-AU")}`;
+  const tuitionSum = (form.schedule || []).reduce((a, r) => a + Number(r.tuition || 0), 0);
+  const splitEvenly = () => setForm((f) => {
+    const rows = f.schedule || [];
+    if (!rows.length) return f;
+    const total = Math.round(Number(f.tuition_fee || 0) * 100);
+    const each = Math.floor(total / rows.length);
+    return { ...f, schedule: rows.map((r, i) => ({ ...r, tuition: (i === 0 ? total - each * (rows.length - 1) : each) / 100, material: i === 0 ? Number(f.material_fee || 0) : 0 })) };
+  });
+
   const submitDialog = () => {
     if (dialog === "info") return run(() => requestInfo(id, (form.note || "").trim()), "The agent has been asked and emailed.");
     if (dialog === "decision") return run(() => recordDecision(id, { decision: form.decision, reason: (form.reason || "").trim() || undefined }), "Decision recorded and the agent emailed.");
     if (dialog === "withdraw") return run(() => withdrawApplication(id, (form.reason || "").trim()), "Application withdrawn.");
     if (dialog === "doc") return run(() => reviewDocument(id, form.doc.id, { status: "needs_update", note: (form.note || "").trim() }), "Marked as needing an update.");
-    if (dialog === "letter") return run(() => saveLetter(id, { body: form.body, tuition_fee: form.tuition_fee, material_fee: form.material_fee, enrolment_fee: form.enrolment_fee }), "Draft saved.");
+    if (dialog === "letter") return run(() => saveLetter(id, { body: form.body, tuition_fee: form.tuition_fee, material_fee: form.material_fee, enrolment_fee: form.enrolment_fee, details: form.details, schedule: (form.schedule || []).length ? form.schedule.map((r, i) => ({ due: i === 0 ? null : r.due, tuition: r.tuition === "" ? 0 : r.tuition, material: r.material === "" ? 0 : r.material })) : undefined }), "Draft saved.");
     if (dialog === "payment") return run(() => confirmPayment(id, (form.note || "").trim()), "Payment confirmed. The CoE Administrator has been told.");
     if (dialog === "coe") return coe();
     return null;
@@ -163,7 +177,7 @@ const StudentApplicationDetail = ({ role }) => {
               </span>
               <Badge tone={app.letter ? (app.letter.status === "issued" ? "success" : "warning") : "neutral"} label={app.letter ? (app.letter.status === "issued" ? "Issued" : "Draft") : "Not started"} />
               {app.can_prepare_letter && <Btn kind="primary" disabled={busy} onClick={() => act(() => prepareLetter(id), "Draft prepared.")}>Prepare the letter</Btn>}
-              {app.can_edit_letter && <Btn onClick={() => { setForm({ body: app.letter.body, tuition_fee: app.letter.tuition_fee ?? "", material_fee: app.letter.material_fee ?? "", enrolment_fee: app.letter.enrolment_fee ?? "" }); setDialog("letter"); }}>Edit the draft</Btn>}
+              {app.can_edit_letter && <Btn onClick={() => { setErrors({}); setForm({ body: app.letter.body, tuition_fee: app.letter.tuition_fee ?? "", material_fee: app.letter.material_fee ?? "", enrolment_fee: app.letter.enrolment_fee ?? "", details: { ...(app.letter.details || {}) }, schedule: (app.letter.schedule || []).map((r) => ({ ...r, due: r.due || "" })) }); setDialog("letter"); }}>Edit the draft</Btn>}
               {app.can_issue_letter && <Btn kind="primary" disabled={busy} onClick={() => act(() => issueLetter(id), "Letter issued and the agent told.")}>Approve and issue</Btn>}
               {app.letter && app.letter.status === "issued" && <Btn onClick={() => downloadOutput(id, "letter", "Letter of Offer.pdf")}>Open PDF</Btn>}
               {app.can_revise_letter && <Btn kind="danger" disabled={busy} onClick={() => act(() => reviseLetter(id), "The letter is back to a draft.")}>Revise</Btn>}
@@ -258,9 +272,44 @@ const StudentApplicationDetail = ({ role }) => {
           <DialogContent>
             <div className="field-grid" style={{ paddingTop: 6 }}>
               <Field label="Tuition fee (AUD)" type="number" value={form.tuition_fee ?? ""} error={errors.tuition_fee} onChange={(e) => setForm((f) => ({ ...f, tuition_fee: e.target.value }))} />
-              <Field label="Material fee (AUD)" type="number" value={form.material_fee ?? ""} error={errors.material_fee} onChange={(e) => setForm((f) => ({ ...f, material_fee: e.target.value }))} />
+              <Field label="Material and placement fee (AUD)" type="number" value={form.material_fee ?? ""} error={errors.material_fee} onChange={(e) => setForm((f) => ({ ...f, material_fee: e.target.value }))} />
               <Field label="Enrolment fee (AUD)" type="number" value={form.enrolment_fee ?? ""} error={errors.enrolment_fee} onChange={(e) => setForm((f) => ({ ...f, enrolment_fee: e.target.value }))} />
-              <Field label="Letter text" wide multiline rows={18} value={form.body || ""} error={errors.body} inputProps={{ maxLength: 10000 }} helper="Change the fee boxes and the text together. The fee boxes are kept on record." onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} />
+            </div>
+
+            <h3 style={{ margin: "18px 0 6px" }}>Course details on the agreement</h3>
+            <div className="field-grid">
+              <Field label="Start date" type="date" InputLabelProps={{ shrink: true }} value={det.start_date || ""} error={errors["details.start_date"]} onChange={(e) => setDet({ start_date: e.target.value })} />
+              <Field label="End date" type="date" InputLabelProps={{ shrink: true }} value={det.end_date || ""} error={errors["details.end_date"]} onChange={(e) => setDet({ end_date: e.target.value })} />
+              <Field label="Total duration (weeks)" type="number" value={det.total_weeks ?? ""} onChange={(e) => setDet({ total_weeks: e.target.value })} />
+              <Field label="Tuition weeks" type="number" value={det.tuition_weeks ?? ""} onChange={(e) => setDet({ tuition_weeks: e.target.value })} />
+              <Field label="Holiday breaks (weeks)" type="number" value={det.holiday_weeks ?? ""} onChange={(e) => setDet({ holiday_weeks: e.target.value })} />
+              <Field label="Scheduled weekly hours" type="number" value={det.weekly_hours ?? ""} onChange={(e) => setDet({ weekly_hours: e.target.value })} />
+              <Field label="Study mode" value={det.study_mode || ""} inputProps={{ maxLength: 200 }} onChange={(e) => setDet({ study_mode: e.target.value })} />
+              <Field label="Study location" value={det.study_location || ""} inputProps={{ maxLength: 300 }} onChange={(e) => setDet({ study_location: e.target.value })} />
+              <Field label="Other special notes (one per line, for example the vocational placement)" wide multiline rows={3} value={det.notes || ""} inputProps={{ maxLength: 1500 }} onChange={(e) => setDet({ notes: e.target.value })} />
+            </div>
+
+            <h3 style={{ margin: "18px 0 6px" }}>Payment schedule</h3>
+            <p className="app-hint" style={{ margin: "0 0 8px" }}>
+              The first payment is due now and also carries the enrolment fee and the material fee. The tuition below must add up to the tuition fee ({money(tuitionSum)} of {money(form.tuition_fee)}).
+            </p>
+            {(form.schedule || []).map((r, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 90px", gap: 12, alignItems: "center", marginBottom: 10 }}>
+                <Field label={i === 0 ? "Payment 1 (due now)" : `Payment ${i + 1} due`} type="date" InputLabelProps={{ shrink: true }} disabled={i === 0} value={i === 0 ? "" : r.due || ""} onChange={(e) => setRow(i, { due: e.target.value })} />
+                <Field label="Tuition (AUD)" type="number" value={r.tuition ?? ""} onChange={(e) => setRow(i, { tuition: e.target.value })} />
+                <Field label="Material (AUD)" type="number" value={r.material ?? ""} onChange={(e) => setRow(i, { material: e.target.value })} />
+                <div>{i > 0 && <Btn kind="danger" onClick={() => setForm((f) => ({ ...f, schedule: f.schedule.filter((x, n) => n !== i) }))}>Remove</Btn>}</div>
+              </div>
+            ))}
+            {errors.schedule && <div className="admin-hint" style={{ color: "#b3261e", marginBottom: 8 }}>{errors.schedule}</div>}
+            <div className="action-row" style={{ marginTop: 4 }}>
+              <Btn onClick={addRow}>Add a payment</Btn>
+              <Btn onClick={splitEvenly}>Split the fees evenly</Btn>
+            </div>
+
+            <h3 style={{ margin: "18px 0 6px" }}>Covering letter</h3>
+            <div className="field-grid">
+              <Field label="Letter text" wide multiline rows={14} value={form.body || ""} error={errors.body} inputProps={{ maxLength: 10000 }} helper="The student's details, fees, schedule and terms are added to the PDF after this letter." onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} />
             </div>
           </DialogContent>
           <DialogActions><Btn onClick={close}>Cancel</Btn><Btn type="submit" kind="primary">Save draft</Btn></DialogActions>
