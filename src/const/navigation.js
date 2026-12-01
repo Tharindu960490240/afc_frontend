@@ -43,6 +43,7 @@ const applicationsItem = item(PersonAdd, "Student applications", "Applications f
 const tasksItem = item(Checklist, "Tasks", "PRISMS, ASQAnet, website and induction deadlines.", "/coms/tasks");
 const holidaysItem = item(CalendarMonth, "Public holidays", "Tasmanian and Victorian holidays used for working-day deadlines.", "/coms/holidays");
 const coursesItem = item(MenuBook, "Courses", "The courses and campuses students can apply for.", "/admin/courses");
+const reportItem = item(TrackChanges, "Application report", "How applications are going, by agent, course, campus and month.", "/coms/application-report");
 const appSettingsItem = item(Tune, "Application settings", "Wording, required documents and forms for student applications.", "/admin/application-settings");
 const usersItem = item(ManageAccounts, "Users", "See everyone with an account and suspend or reactivate access.", "/admin/users");
 const invitationsItem = item(MailOutline, "Invitations", "Send sign-up links to agents, teachers and students.", "/admin/invitations");
@@ -60,18 +61,18 @@ const staffMenu = (...parts) => [
 const withHome = (menu, home) => menu.map((i) => (i.home ? { ...i, path: home } : i));
 
 export const NAV_ITEMS = {
-  ceo: withHome(staffMenu([G.agents, registerItem, agreementsItem, inductionItem, broadcastItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/ceo"),
-  director: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/director"),
+  ceo: withHome(staffMenu([G.agents, registerItem, agreementsItem, inductionItem, broadcastItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/ceo"),
+  director: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/director"),
   marketing_officer: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/marketing_officer"),
   admissions: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem]), "/admissions"),
   coe_admin: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/coe_admin"),
   accounts: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem]), "/accounts"),
-  compliance: withHome(staffMenu([G.agents, registerItem, inductionItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/compliance"),
+  compliance: withHome(staffMenu([G.agents, registerItem, inductionItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/compliance"),
   admin: [
     { icon: Dashboard, label: "Dashboard", path: "/admin", ready: true, home: true },
     ...sections(
       [G.agents, registerItem, agreementsItem, inductionItem, broadcastItem],
-      [G.students, applicationsItem, coursesItem, appSettingsItem],
+      [G.students, applicationsItem, reportItem, coursesItem, appSettingsItem],
       [G.work, tasksItem],
       [G.people, usersItem, invitationsItem, auditItem],
       [G.setup, holidaysItem, settingsItem],

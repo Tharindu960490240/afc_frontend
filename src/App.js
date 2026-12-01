@@ -34,6 +34,7 @@ import Settings from "./components/screens/admin/Settings";
 import Courses from "./components/screens/admin/Courses";
 import ApplicationSettings from "./components/screens/admin/ApplicationSettings";
 import StudentApplicationQueue from "./components/screens/staff/StudentApplicationQueue";
+import StudentApplicationReport from "./components/screens/staff/StudentApplicationReport";
 import StudentApplicationDetail from "./components/screens/staff/StudentApplicationDetail";
 import StudentApplications from "./components/screens/agent/StudentApplications";
 import StudentApplicationForm from "./components/screens/agent/StudentApplicationForm";
@@ -281,6 +282,14 @@ const App = () => {
             element={
               <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={STAFF_ROLES}>
                 <StudentApplicationQueue role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/coms/application-report"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={STAFF_ROLES}>
+                <StudentApplicationReport role={role} />
               </ProtectedRoute>
             }
           />

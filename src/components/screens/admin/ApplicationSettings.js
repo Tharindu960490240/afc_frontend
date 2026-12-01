@@ -21,6 +21,7 @@ const ApplicationSettings = ({ role }) => {
   const [s, setS] = useState(null);
   const [locText, setLocText] = useState("");
   const [intakeText, setIntakeText] = useState("");
+  const [mailKey, setMailKey] = useState("received_agent");
   const [types, setTypes] = useState([]);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,12 @@ const ApplicationSettings = ({ role }) => {
   const intakeDates = () => Object.fromEntries(intakeText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).split(/[,\s]+/).map((x) => x.trim()).filter(Boolean)] : [l, []]; }).filter(([k, v]) => k && v.length));
   const points = s ? s.loo_open_points || [] : [];
   const setPoint = (i, patch) => set({ loo_open_points: points.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
-  const saveSettings = () => run(() => saveApplicationSettings({ ...s, loo_campus_locations: campusLocations(), intake_dates: intakeDates(), loo_open_points: points.map((p) => ({ ...p, text: p.text.trim() })).filter((p) => p.text), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
+  const defaults = (data && data.email_defaults) || {};
+  const mailPart = (key, part) => { const c = ((s.email_text || {})[key] || {})[part]; return c === undefined ? (defaults[key] || {})[part] || "" : c; };
+  const setMail = (key, part, value) => set({ email_text: { ...(s.email_text || {}), [key]: { ...((s.email_text || {})[key] || {}), [part]: value } } });
+  // only what differs from the built-in wording is saved
+  const mailsToSave = () => Object.fromEntries(Object.entries(s.email_text || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([part, val]) => val.trim() && val.trim() !== ((defaults[k] || {})[part] || "").trim()).map(([part, val]) => [part, val.trim()]))]).filter(([, v]) => Object.keys(v).length));
+  const saveSettings = () => run(() => saveApplicationSettings({ ...s, email_text: mailsToSave(), draft_reminder_days: Number(s.draft_reminder_days) || 0, loo_campus_locations: campusLocations(), intake_dates: intakeDates(), loo_open_points: points.map((p) => ({ ...p, text: p.text.trim() })).filter((p) => p.text), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
   const saveTypes = () => run(() => saveDocumentTypes(types.map((t) => ({ ...(t.key ? { key: t.key } : {}), label: t.label.trim(), required: t.required && t.active, active: t.active }))), "Document list saved.");
   const sendForm = async () => {
     if (formLabel.trim().length < 3) return setErrors({ label: "Name the form" });
@@ -78,6 +84,7 @@ const ApplicationSettings = ({ role }) => {
         <h2 style={{ marginTop: 0 }}>Wording and timing</h2>
         <div className="field-grid">
           <Field label="Hours to submit after receiving the documents" type="number" value={s.docs_deadline_hours} error={errors.docs_deadline_hours} helper="Applications sent later are flagged for staff" onChange={(e) => set({ docs_deadline_hours: e.target.value })} />
+          <Field label="Remind agents about unfinished drafts after (days)" type="number" value={s.draft_reminder_days ?? 7} error={errors.draft_reminder_days} helper="An agent is emailed when a draft has not changed for this long, then again each time this many days pass. 0 turns it off." onChange={(e) => set({ draft_reminder_days: e.target.value })} />
           <Field label="Working days to assess an application" type="number" value={s.assessment_working_days} error={errors.assessment_working_days} onChange={(e) => set({ assessment_working_days: e.target.value })} />
           <Field label="Confirmation: pre-enrolment information sent" wide multiline rows={2} value={s.pre_enrolment_text} error={errors.pre_enrolment_text} onChange={(e) => set({ pre_enrolment_text: e.target.value })} />
           <Field label="Confirmation: agent did not sign for the student" wide multiline rows={2} value={s.agent_not_signed_text} error={errors.agent_not_signed_text} onChange={(e) => set({ agent_not_signed_text: e.target.value })} />
@@ -98,6 +105,26 @@ const ApplicationSettings = ({ role }) => {
         </div>
       </Panel>
 
+
+      <Panel style={{ marginTop: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Emails about student applications</h2>
+        <p className="app-hint">Choose an email to change its wording. Fields in double curly brackets are filled in when it is sent. **Words between stars** print in bold, and a blank line starts a new paragraph. Anything you have not changed keeps the built-in wording.</p>
+        <div className="field-grid">
+          <Field label="Email" wide value={mailKey} onChange={(e) => setMailKey(e.target.value)} options={Object.entries(defaults).map(([k, d]) => ({ value: k, label: d.label }))} />
+          {defaults[mailKey] && (
+            <>
+              <Field label="Heading" value={mailPart(mailKey, "title")} onChange={(e) => setMail(mailKey, "title", e.target.value)} />
+              <Field label="Subject" value={mailPart(mailKey, "subject")} onChange={(e) => setMail(mailKey, "subject", e.target.value)} />
+              <Field label="Message" wide multiline rows={8} error={errors.email_text} value={mailPart(mailKey, "body")} onChange={(e) => setMail(mailKey, "body", e.target.value)}
+                helper={`Fields you can use: ${defaults[mailKey].vars.map((v) => `{{${v}}}`).join(", ")}`} />
+            </>
+          )}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
+          <Btn onClick={() => { const rest = { ...(s.email_text || {}) }; delete rest[mailKey]; set({ email_text: rest }); }}>Use the built-in wording for this email</Btn>
+          <Btn kind="primary" size="medium" disabled={busy} onClick={saveSettings}>{busy ? "Saving..." : "Save emails"}</Btn>
+        </div>
+      </Panel>
 
       <Panel style={{ marginTop: 16 }}>
         <h2 style={{ marginTop: 0 }}>Letter of Offer and Verification of Enrolment</h2>

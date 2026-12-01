@@ -13,7 +13,7 @@ import { FormDialog, formatDate, formatDateTime } from "../admin/shared";
 import { FilePick } from "./DueDiligencePanel";
 import { MAX_FILE_MB, fileToPayload } from "../../../services/comsService";
 import {
-  confirmPayment, downloadApplicationDocument, downloadOutput, issueLetter, issueVoe, prepareLetter, recordCoe, recordDecision, reviseLetter, saveLetter, requestInfo, reviewDocument, staffApplication, startReview, withdrawApplication,
+  acceptAllDocuments, addNote, confirmPayment, downloadApplicationDocument, listNotes, downloadLetterVersion, downloadOutput, letterHistory, issueLetter, issueVoe, prepareLetter, recordCoe, recordDecision, reviseLetter, saveLetter, requestInfo, reviewDocument, staffApplication, startReview, withdrawApplication,
 } from "../../../services/studentApplicationService";
 import { STATUS } from "../agent/StudentApplications";
 import { STEPS, getIn } from "../agent/studentFormSteps";
@@ -72,11 +72,21 @@ const StudentApplicationDetail = ({ role }) => {
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
   const showMessage = (message, severity = "success") => setSnackbar({ open: true, message, severity });
 
+  const [versions, setVersions] = useState([]);
+  const [notes, setNotes] = useState([]);
+  const [noteText, setNoteText] = useState("");
   const load = useCallback(async () => {
     const res = await staffApplication(id);
     if (res.success) setApp(res.data); else showMessage(res.message || "Could not open the application.", "error");
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { listNotes(id).then((r) => { if (r.success) setNotes(r.data); }); }, [id]);
+  const letterId = app && app.letter ? app.letter.id : null;
+  const letterState = app && app.letter ? app.letter.status : null;
+  useEffect(() => {
+    if (!letterId) { setVersions([]); return; }
+    letterHistory(id).then((r) => { if (r.success) setVersions(r.data); });
+  }, [id, letterId, letterState]);
 
   const close = () => { setDialog(null); setForm({}); setErrors({}); };
   const run = async (call, ok) => {
@@ -125,6 +135,7 @@ const StudentApplicationDetail = ({ role }) => {
     if (dialog === "withdraw") return run(() => withdrawApplication(id, (form.reason || "").trim()), "Application withdrawn.");
     if (dialog === "doc") return run(() => reviewDocument(id, form.doc.id, { status: "needs_update", note: (form.note || "").trim() }), "Marked as needing an update.");
     if (dialog === "letter") return run(() => saveLetter(id, { body: form.body, tuition_fee: form.tuition_fee, material_fee: form.material_fee, enrolment_fee: form.enrolment_fee, details: form.details, schedule: (form.schedule || []).length ? form.schedule.map((r, i) => ({ due: i === 0 ? null : r.due, tuition: r.tuition === "" ? 0 : r.tuition, material: r.material === "" ? 0 : r.material })) : undefined }), "Draft saved.");
+    if (dialog === "revise") return run(() => reviseLetter(id, (form.reason || "").trim()), "The letter is back to a draft. The old version is kept in the history.");
     if (dialog === "payment") return run(() => confirmPayment(id, (form.note || "").trim()), "Payment confirmed. The CoE Administrator has been told.");
     if (dialog === "coe") return coe();
     return null;
@@ -148,6 +159,18 @@ const StudentApplicationDetail = ({ role }) => {
         </p>
       </div>
 
+      {(app.duplicates || []).length > 0 && (
+        <Notice severity="error" sx={{ mb: 1 }}>
+          This student may already have an application. Check before going further:
+          <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
+            {app.duplicates.map((d) => (
+              <li key={d.id}>
+                <Link to={`/coms/applications/${d.id}`}>{d.ref_no || "Draft"}</Link> · {d.student} · {d.same_agent ? "same agent" : `from ${d.agent_name}`} · {(STATUS[d.status] || { label: d.status }).label} · same {d.matched_on === "passport" ? "passport number" : "name and date of birth"}
+              </li>
+            ))}
+          </ul>
+        </Notice>
+      )}
       {attention.map((t) => <Notice key={t} severity="warning" sx={{ mb: 1 }}>{t}</Notice>)}
       {app.decision && <Notice severity={app.decision === "offer" ? "success" : "info"} sx={{ mb: 1 }}>{app.decision === "offer" ? "Decision: an offer will be made." : `Decision: not offered. ${app.decision_reason || ""}`}</Notice>}
 
@@ -168,6 +191,25 @@ const StudentApplicationDetail = ({ role }) => {
       {(app.letter || app.can_prepare_letter || app.payment || app.coe) && (
         <Panel style={{ marginBottom: 16 }}>
           <h2 style={{ marginTop: 0 }}>Letter of Offer, payment and CoE</h2>
+          {versions.length > 1 && (
+            <details style={{ marginBottom: 8 }}>
+              <summary style={{ cursor: "pointer" }}>Letter history ({versions.length} versions)</summary>
+              <ul className="dd-list">
+                {versions.map((v) => (
+                  <li key={v.id}>
+                    <span style={{ flex: 1 }}>
+                      <strong>Version {v.version}</strong>
+                      <small>
+                        {v.status === "issued" ? `Issued ${formatDateTime(v.issued_at)} by ${v.issued_by_name}` : v.status === "draft" ? `Draft prepared by ${v.prepared_by_name}` : `Issued ${v.issued_at ? formatDateTime(v.issued_at) : "-"}, withdrawn ${formatDateTime(v.withdrawn_at)} by ${v.withdrawn_by_name || "staff"}${v.withdrawn_reason ? `: ${v.withdrawn_reason}` : ""}`}
+                      </small>
+                    </span>
+                    <Badge tone={v.status === "issued" ? "success" : v.status === "draft" ? "neutral" : "warning"} label={v.status === "superseded" ? "Withdrawn" : v.status === "issued" ? "Issued" : "Draft"} />
+                    {v.file_id && <Btn onClick={() => downloadLetterVersion(id, v.id, `Letter of Offer v${v.version}.pdf`)}>Open PDF</Btn>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {app.letter && app.letter.status === "draft" && (app.letter_warnings || []).length > 0 && (
             <Notice severity="warning" sx={{ mb: 1 }}>
               Please check before issuing:
@@ -186,7 +228,7 @@ const StudentApplicationDetail = ({ role }) => {
               {app.can_edit_letter && <Btn onClick={() => { setErrors({}); setForm({ body: app.letter.body, tuition_fee: app.letter.tuition_fee ?? "", material_fee: app.letter.material_fee ?? "", enrolment_fee: app.letter.enrolment_fee ?? "", details: { ...(app.letter.details || {}) }, schedule: (app.letter.schedule || []).map((r) => ({ ...r, due: r.due || "" })) }); setDialog("letter"); }}>Edit the draft</Btn>}
               {app.can_issue_letter && <Btn kind="primary" disabled={busy} onClick={() => act(() => issueLetter(id), "Letter issued and the agent told.")}>Approve and issue</Btn>}
               {app.letter && app.letter.status === "issued" && <Btn onClick={() => downloadOutput(id, "letter", "Letter of Offer.pdf")}>Open PDF</Btn>}
-              {app.can_revise_letter && <Btn kind="danger" disabled={busy} onClick={() => act(() => reviseLetter(id), "The letter is back to a draft.")}>Revise</Btn>}
+              {app.can_revise_letter && <Btn kind="danger" disabled={busy} onClick={() => { setForm({}); setDialog("revise"); }}>Revise</Btn>}
             </li>
             <li>
               <span style={{ flex: 1 }}><strong>Payment</strong><small>{app.payment ? `Confirmed ${formatDateTime(app.payment.at)}${app.payment.note ? `: ${app.payment.note}` : ""}` : "Accounts confirm when the student's payment is received"}</small></span>
@@ -211,6 +253,11 @@ const StudentApplicationDetail = ({ role }) => {
 
       <Panel>
         <h2 style={{ marginTop: 0 }}>Documents</h2>
+        {app.can_review_docs && app.documents.some((d) => d.status === "received") && (
+          <div style={{ marginBottom: 8 }}>
+            <Btn kind="primary" disabled={busy} onClick={() => act(() => acceptAllDocuments(id), "All waiting documents accepted.")}>Accept every document waiting to be checked</Btn>
+          </div>
+        )}
         <ul className="dd-list">
           {app.required_documents.map((r) => {
             const d = app.documents.filter((x) => x.kind === r.kind).pop();
@@ -243,6 +290,26 @@ const StudentApplicationDetail = ({ role }) => {
         <Answers app={app} />
       </Panel>
 
+      <Panel style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Staff notes</h2>
+        <p className="app-hint">Only AFC staff can see these. The agent never does.</p>
+        <Field label="Add a note" multiline rows={2} value={noteText} inputProps={{ maxLength: 3000 }} onChange={(e) => setNoteText(e.target.value)} />
+        <div style={{ display: "flex", justifyContent: "flex-end", margin: "6px 0 8px" }}>
+          <Btn kind="primary" disabled={busy || noteText.trim().length < 2} onClick={async () => {
+            setBusy(true);
+            const res = await addNote(id, noteText.trim());
+            setBusy(false);
+            if (res.success) { setNotes(res.data); setNoteText(""); showMessage("Note added."); } else showMessage((res.errors && Object.values(res.errors)[0]) || res.message || "Could not add the note.", "error");
+          }}>Add note</Btn>
+        </div>
+        {notes.length === 0 ? <p className="app-hint">No notes yet.</p> : (
+          <ul className="dd-list">
+            {notes.map((n) => (
+              <li key={n.id}><span style={{ flex: 1 }}><strong>{n.author}</strong><small>{formatDateTime(n.created_at)}</small><span style={{ display: "block", whiteSpace: "pre-wrap" }}>{n.body}</span></span></li>
+            ))}
+          </ul>
+        )}
+      </Panel>
       <Panel style={{ marginTop: 16 }}>
         <h2 style={{ marginTop: 0 }}>History</h2>
         <ul className="dd-list">
@@ -267,6 +334,9 @@ const StudentApplicationDetail = ({ role }) => {
       </FormDialog>
       <FormDialog open={dialog === "withdraw"} title="Withdraw the application" intro="Use this when the student or agent withdraws it. It cannot be undone." danger submitLabel="Withdraw" onSubmit={submitDialog} onCancel={close}>
         <Field label="Reason" multiline rows={3} value={form.reason || ""} error={errors.reason} inputProps={{ maxLength: 1000 }} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
+      </FormDialog>
+      <FormDialog open={dialog === "revise"} title="Withdraw the issued letter" intro="The issued letter is kept in the history and a new draft is made from it. The agent cannot open the old letter until a new one is issued." danger submitLabel="Withdraw and revise" onSubmit={submitDialog} onCancel={close}>
+        <Field label="Why is it being revised?" multiline rows={3} value={form.reason || ""} error={errors.reason} inputProps={{ maxLength: 500 }} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
       </FormDialog>
       <FormDialog open={dialog === "doc"} title="This document needs updating" intro="Say what is wrong. The agent sees it when you ask for more information." submitLabel="Save" onSubmit={submitDialog} onCancel={close}>
         <Field label="What needs to change?" multiline rows={3} value={form.note || ""} error={errors.note} inputProps={{ maxLength: 1000 }} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />

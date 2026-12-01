@@ -48,13 +48,14 @@ const StudentApplicationQueue = ({ role }) => {
           tabs={[
             { value: "all", label: "All" },
             { value: "open", label: `To assess${waiting ? ` (${waiting})` : ""}`, match: (r) => ["received", "under_review"].includes(r.status) },
+            { value: "soon", label: "Due within 2 days", match: (r) => ["received", "under_review"].includes(r.status) && r.days_left !== null && r.days_left !== undefined && r.days_left <= 2 },
             { value: "info", label: "Waiting for agent", match: (r) => r.status === "info_requested" },
             { value: "offer", label: "Offers and CoE", match: (r) => ["decision_made", "coe_issued"].includes(r.status) },
             { value: "closed", label: "Withdrawn", match: (r) => r.status === "withdrawn" },
           ]}
           search={(r) => `${r.ref_no} ${r.student} ${r.agent} ${r.course || ""}`}
           searchPlaceholder="Student, agent or reference"
-          filters={[{ key: "look", label: "Flags", anyLabel: "Any", options: [{ value: "1", label: "Needs a closer look" }], match: (r) => r.late_submission || r.needs_transfer_review || r.wants_credit }]}
+          filters={[{ key: "look", label: "Flags", anyLabel: "Any", options: [{ value: "1", label: "Needs a closer look" }], match: (r) => r.late_submission || r.needs_transfer_review || r.wants_credit || r.possible_duplicate }]}
           renderRow={(r) => {
             const st = STATUS[r.status] || { label: r.status, tone: "neutral" };
             const due = dueLabel(r);
@@ -63,11 +64,12 @@ const StudentApplicationQueue = ({ role }) => {
                 <TableCell>{r.ref_no}</TableCell>
                 <TableCell>
                   <span className="cell-main">{r.student}</span>
-                  {(r.late_submission || r.needs_transfer_review || r.wants_credit) && (
+                  {(r.late_submission || r.needs_transfer_review || r.wants_credit || r.possible_duplicate) && (
                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 2 }}>
                       {r.late_submission && <Badge tone="warning" label="Late" />}
                       {r.needs_transfer_review && <Badge tone="warning" label="Transfer check" />}
                       {r.wants_credit && <Badge tone="info" label="Credit / RPL" />}
+                      {r.possible_duplicate && <Badge tone="danger" label="Possible duplicate" />}
                     </div>
                   )}
                 </TableCell>

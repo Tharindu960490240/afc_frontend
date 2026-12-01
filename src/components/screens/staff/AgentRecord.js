@@ -209,6 +209,16 @@ const AgentRecord = ({ role, user }) => {
     run(() => updateAgentRecord(agent.id, patch), "Details saved.");
   };
 
+  const submitWebsite = () => {
+    const patch = {
+      listed_on_website: Boolean(form.listed_on_website),
+      show_contact_on_website: Boolean(form.listed_on_website && form.show_contact_on_website),
+      website_city: (form.website_city || "").trim() || null,
+      website_summary: (form.website_summary || "").trim() || null,
+    };
+    run(() => updateAgentRecord(agent.id, patch), "Website listing saved.");
+  };
+
   const submitPortfolio = () => {
     const patch = {};
     const cur = {
@@ -352,6 +362,20 @@ const AgentRecord = ({ role, user }) => {
               Edit details
             </Btn>
           )}
+          {!deleted && perms.edit && (
+            <Btn
+              onClick={() =>
+                open("website", {
+                  listed_on_website: Boolean(agent.listed_on_website),
+                  show_contact_on_website: Boolean(agent.show_contact_on_website),
+                  website_city: agent.website_city || "",
+                  website_summary: agent.website_summary || "",
+                })
+              }
+            >
+              Website listing
+            </Btn>
+          )}
           {!deleted && perms.portfolio && (
             <Btn
               onClick={() =>
@@ -422,6 +446,7 @@ const AgentRecord = ({ role, user }) => {
               <Item label="Risk rating">
                 {agent.risk_rating ? RISK_LABELS[agent.risk_rating] : null}
               </Item>
+              <Item label="On the AFC website">{agent.listed_on_website ? (agent.status === "active" ? "Yes" : "Switched on, shown once Active") : "No"}</Item>
               <Item label="Contact at least every">{`${agent.contact_cadence_days} days`}</Item>
               <Item label="Agreement ends">
                 {agent.agreement_end ? (
@@ -788,6 +813,16 @@ const AgentRecord = ({ role, user }) => {
           <Field id="d-email" label="Email" error={errors.email} type="email" value={form.email || ""} onChange={setField("email")} />
           <Field id="d-web" label="Website" error={errors.website} placeholder="https://" value={form.website || ""} onChange={setField("website")} />
           <Field id="d-marn" label="MARN (migration agents only)" error={errors.marn} value={form.marn || ""} onChange={setField("marn")} inputProps={{ maxLength: 20 }} />
+        </div>
+      </FormDialog>
+
+      <FormDialog open={dialog === "website"} title="Website listing" submitLabel="Save" onSubmit={submitWebsite} onCancel={close}>
+        {agent.status !== "active" && <Notice severity="info" sx={{ mb: 1 }}>This agent is not Active, so nothing is shown on the website yet. The choices below are kept and apply once they are Active.</Notice>}
+        <div className="field-grid">
+          <CheckField wide label="Show this agent on the AFC website" checked={Boolean(form.listed_on_website)} onChange={(on) => setForm((f) => ({ ...f, listed_on_website: on }))} />
+          <CheckField wide label="Also show their email and phone (only tick this if the agent agreed)" checked={Boolean(form.show_contact_on_website)} disabled={!form.listed_on_website} onChange={(on) => setForm((f) => ({ ...f, show_contact_on_website: on }))} />
+          <Field id="w-city" label="City shown on the website" error={errors.website_city} value={form.website_city || ""} onChange={setField("website_city")} inputProps={{ maxLength: 80 }} />
+          <Field id="w-sum" label="Short description for the website" wide multiline rows={3} error={errors.website_summary} value={form.website_summary || ""} onChange={setField("website_summary")} inputProps={{ maxLength: 500 }} helper="Shown publicly. Do not put private details here." />
         </div>
       </FormDialog>
 

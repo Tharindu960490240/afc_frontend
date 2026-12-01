@@ -69,6 +69,8 @@ export const API_ENDPOINTS = {
     FORM_DOWNLOAD: (formId) => `${API_BASE_URL}/student-applications/forms/${formId}/download`,
     STAFF: `${API_BASE_URL}/student-applications/staff`,
     STAFF_ONE: (id) => `${API_BASE_URL}/student-applications/staff/${id}`,
+    REPORT: `${API_BASE_URL}/student-applications/staff/report`,
+    REPORT_CSV: `${API_BASE_URL}/student-applications/staff/report.csv`,
     STAFF_ACTION: (id, action) => `${API_BASE_URL}/student-applications/staff/${id}/${action}`,
     FILE: (id, kind) => `${API_BASE_URL}/student-applications/${id}/files/${kind}`,
     SETTINGS: `${API_BASE_URL}/student-applications/settings`,

@@ -213,6 +213,7 @@ const College = ({ data, save, busy, errors, showMessage }) => {
         </p>
         <div className="field-grid">
           <Field id="c-name" label="College name" value={v.name || ""} onChange={set("name")} error={errors.name} />
+          <Field id="c-legal" label="Legal name of the provider (on the Letter of Offer)" value={v.legal_name || ""} onChange={set("legal_name")} error={errors.legal_name} />
           <Field id="c-abn" label="ABN" value={v.abn || ""} onChange={set("abn")} error={errors.abn} />
           <Field id="c-rto" label="RTO code" value={v.rto || ""} onChange={set("rto")} error={errors.rto} />
           <Field id="c-cricos" label="CRICOS provider number" value={v.cricos || ""} onChange={set("cricos")} error={errors.cricos} />
