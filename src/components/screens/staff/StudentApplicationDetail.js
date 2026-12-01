@@ -168,6 +168,12 @@ const StudentApplicationDetail = ({ role }) => {
       {(app.letter || app.can_prepare_letter || app.payment || app.coe) && (
         <Panel style={{ marginBottom: 16 }}>
           <h2 style={{ marginTop: 0 }}>Letter of Offer, payment and CoE</h2>
+          {app.letter && app.letter.status === "draft" && (app.letter_warnings || []).length > 0 && (
+            <Notice severity="warning" sx={{ mb: 1 }}>
+              Please check before issuing:
+              <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>{app.letter_warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+            </Notice>
+          )}
           {!app.letters_confirmed && <Notice severity="warning" sx={{ mb: 1 }}>The letter wording has not been confirmed by an administrator yet, so nothing can be issued. It is on the Application settings screen.</Notice>}
           <ul className="dd-list">
             <li>

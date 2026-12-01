@@ -20,6 +20,7 @@ const ApplicationSettings = ({ role }) => {
   const [data, setData] = useState(null);
   const [s, setS] = useState(null);
   const [locText, setLocText] = useState("");
+  const [intakeText, setIntakeText] = useState("");
   const [types, setTypes] = useState([]);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -29,7 +30,7 @@ const ApplicationSettings = ({ role }) => {
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
   const showMessage = (message, severity = "success") => setSnackbar({ open: true, message, severity });
 
-  const apply = useCallback((d) => { setData(d); setS(d.settings); setLocText(Object.entries(d.settings.loo_campus_locations || {}).map(([k, v]) => `${k}: ${v}`).join("\n")); setTypes(d.doc_types.map((t) => ({ key: t.key, label: t.label, required: t.required, active: t.active }))); }, []);
+  const apply = useCallback((d) => { setData(d); setS(d.settings); setLocText(Object.entries(d.settings.loo_campus_locations || {}).map(([k, v]) => `${k}: ${v}`).join("\n")); setIntakeText(Object.entries(d.settings.intake_dates || {}).map(([k, v]) => `${k}: ${(v || []).join(", ")}`).join("\n")); setTypes(d.doc_types.map((t) => ({ key: t.key, label: t.label, required: t.required, active: t.active }))); }, []);
   const load = useCallback(async () => {
     const res = await getApplicationSettings();
     if (res.success) apply(res.data); else showMessage(res.message || "Could not load the settings.", "error");
@@ -46,7 +47,10 @@ const ApplicationSettings = ({ role }) => {
     return false;
   };
   const campusLocations = () => Object.fromEntries(locText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ""]; }).filter(([, v]) => v));
-  const saveSettings = () => run(() => saveApplicationSettings({ ...s, loo_campus_locations: campusLocations(), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
+  const intakeDates = () => Object.fromEntries(intakeText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).split(/[,\s]+/).map((x) => x.trim()).filter(Boolean)] : [l, []]; }).filter(([k, v]) => k && v.length));
+  const points = s ? s.loo_open_points || [] : [];
+  const setPoint = (i, patch) => set({ loo_open_points: points.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+  const saveSettings = () => run(() => saveApplicationSettings({ ...s, loo_campus_locations: campusLocations(), intake_dates: intakeDates(), loo_open_points: points.map((p) => ({ ...p, text: p.text.trim() })).filter((p) => p.text), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
   const saveTypes = () => run(() => saveDocumentTypes(types.map((t) => ({ ...(t.key ? { key: t.key } : {}), label: t.label.trim(), required: t.required && t.active, active: t.active }))), "Document list saved.");
   const sendForm = async () => {
     if (formLabel.trim().length < 3) return setErrors({ label: "Name the form" });
@@ -108,6 +112,8 @@ const ApplicationSettings = ({ role }) => {
           <Field label="Number of payments" type="number" value={(s.loo_instalments || {}).count ?? ""} error={errors.loo_instalments} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), count: e.target.value } })} helper="Tuition is split evenly. Courses of 25 weeks or less are one payment." />
           <Field label="Weeks between payments" type="number" value={(s.loo_instalments || {}).every_weeks ?? ""} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), every_weeks: e.target.value } })} helper="The first payment is due now. Staff can change every date on each letter." />
           <Field label="Study location for each campus (one per line, Campus: address)" wide multiline rows={3} value={locText} error={errors.loo_campus_locations} onChange={(e) => setLocText(e.target.value)} />
+          <Field label="Intake dates for each campus (one per line, Campus: date, date)" wide multiline rows={3} value={intakeText} error={errors.intake_dates} onChange={(e) => setIntakeText(e.target.value)}
+            placeholder="Melbourne: 2027-02-01, 2027-05-03" helper="Use the year-month-day format. When a campus has dates here, agents must pick one of them as the start date. Leave a campus out to let agents type any date." />
           <Field label="Conditions of entry (printed in the special notes)" wide multiline rows={4} value={s.loo_conditions || ""} error={errors.loo_conditions} onChange={(e) => set({ loo_conditions: e.target.value })} />
           <Field label="Covering letter" wide multiline rows={16} value={s.loo_template || ""} error={errors.loo_template} onChange={(e) => set({ loo_template: e.target.value })} />
           <Field label="Accepting this offer, and the bank details" wide multiline rows={14} value={s.loo_accepting || ""} error={errors.loo_accepting} onChange={(e) => set({ loo_accepting: e.target.value })}
@@ -115,6 +121,19 @@ const ApplicationSettings = ({ role }) => {
           <Field label="Terms and conditions (everything after the payment schedule)" wide multiline rows={24} value={s.loo_terms || ""} error={errors.loo_terms} onChange={(e) => set({ loo_terms: e.target.value })}
             helper='"# " heading, "## " bold line, "- " bullet, "| a | b" table row (the first row is the header), blank line between paragraphs. The signature boxes are added after this text.' />
           <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })} />
+          <div className="is-wide">
+            <h3 style={{ margin: "8px 0 4px" }}>Points for AFC to confirm</h3>
+            <p className="app-hint">AFC marked these parts of its Letter of Offer for checking. Tick each one when AFC has confirmed it. Staff see how many are still open when they issue a letter.</p>
+            {points.map((p, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 8, alignItems: "center", marginBottom: 6 }}>
+                <CheckField label="" checked={Boolean(p.done)} onChange={(on) => setPoint(i, { done: on })} />
+                <Field label={`Point ${i + 1}`} value={p.text} onChange={(e) => setPoint(i, { text: e.target.value })} />
+                <Btn size="small" kind="danger" onClick={() => set({ loo_open_points: points.filter((_, j) => j !== i) })}>Remove</Btn>
+              </div>
+            ))}
+            {errors.loo_open_points && <Notice severity="error">{errors.loo_open_points}</Notice>}
+            <Btn size="small" kind="outline" onClick={() => set({ loo_open_points: [...points, { text: "", done: false }] })}>Add a point</Btn>
+          </div>
           <CheckField wide label="AFC has confirmed this wording. Letters can now be issued." checked={Boolean(s.letters_confirmed)} onChange={(on) => set({ letters_confirmed: on })} />
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>

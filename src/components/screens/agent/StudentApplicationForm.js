@@ -84,8 +84,16 @@ const StudentApplicationForm = ({ role }) => {
         const label = (c) => `${c.code ? `${c.code} ` : ""}${c.name}${c.specialisation ? ` (${c.specialisation})` : ""}`;
         return <Field {...common} value={value ?? ""} options={[{ value: "", label: campus ? "Choose..." : "Choose a campus first" }, ...list.map((c) => ({ value: c.id, label: label(c) }))]} onChange={(e) => setValue(fd.s, fd.f, e.target.value)} />;
       }
-      case "date":
+      case "date": {
+        const campus = (cfg.campuses || []).find((c) => Number(c.id) === Number((data.course || {}).campus_id));
+        const today = new Date().toISOString().slice(0, 10);
+        const intakes = fd.f === "commencement_date" && campus ? ((cfg.intake_dates || {})[campus.name] || []).filter((x) => x >= today) : [];
+        if (intakes.length) {
+          const show = (x) => `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(0, 4)}`;
+          return <Field {...common} helper="Choose one of the intake dates for this campus" value={value ?? ""} options={[{ value: "", label: "Choose..." }, ...intakes.map((x) => ({ value: x, label: show(x) }))]} onChange={(e) => setValue(fd.s, fd.f, e.target.value)} />;
+        }
         return <Field {...common} type="date" InputLabelProps={{ shrink: true }} value={value ?? ""} onChange={(e) => setValue(fd.s, fd.f, e.target.value)} />;
+      }
       case "number":
         return <Field {...common} type="number" value={value ?? ""} onChange={(e) => setValue(fd.s, fd.f, e.target.value)} />;
       case "check":
