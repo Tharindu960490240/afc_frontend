@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { DataTable, FilterField, Panel, TabBar } from "../../ui";
 import { Pager } from "./shared";
+import LoadingSpinner from "../LoadingSpinner";
 
 // The standard list. Every table in the portal is built from this, so they all look and behave the same:
 //   tabs on the left and the page's buttons on the right, search and filters below, the table, then the pager.
@@ -62,7 +63,8 @@ export const ListTable = ({
           ))}
         </div>
       )}
-      <DataTable label={label} head={head} isEmpty={!paged.slice.length} emptyText={loading ? "Loading..." : (shown.length === rows.length ? emptyText : "Nothing matches these filters.")}>
+      <LoadingSpinner open={!!loading} />
+      <DataTable label={label} head={head} isEmpty={!paged.slice.length} emptyText={loading ? "" : (shown.length === rows.length ? emptyText : "Nothing matches these filters.")}>
         {paged.slice.map(renderRow)}
       </DataTable>
       <Pager page={paged.page} limit={pageSize} total={shown.length} onChange={paged.setPage} />

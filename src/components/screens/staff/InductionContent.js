@@ -11,6 +11,7 @@ import {
 } from "../../../services/comsService";
 import { getHomeRoute } from "../../../const/roles";
 import { Badge, Btn, Field, Notice, TabbedPanel, TableCell, TableRow, DataTable } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const CATEGORIES = [
   { value: "brochure", label: "Brochure" }, { value: "fees", label: "Fees" }, { value: "policy", label: "Policy" },
@@ -97,7 +98,7 @@ const InductionContent = ({ role }) => {
       <TabbedPanel label="Induction sections" value={tab} onChange={setTab} tabs={[
         { value: "materials", label: "Marketing materials" }, { value: "modules", label: "Modules" }, { value: "policies", label: "Policies and procedures" },
       ]}>
-      {loading && <div className="admin-panel admin-empty">Loading...</div>}
+      <LoadingSpinner open={loading} />
 
       {!loading && tab === "materials" && (
         <>

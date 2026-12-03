@@ -232,7 +232,7 @@ const Invitations = ({ role }) => {
           isEmpty={!rows.length}
           emptyText={
             loadingList
-              ? "Loading invitations..."
+              ? ""
               : status
                 ? "No invitations with this status."
                 : "No invitations yet. Send the first one above."
@@ -300,7 +300,7 @@ const Invitations = ({ role }) => {
       />
 
       <CustomSnackbar {...snackbar} onClose={handleClose} />
-      <LoadingSpinner open={sending} />
+      <LoadingSpinner open={sending || loadingList} />
     </div>
   );
 };

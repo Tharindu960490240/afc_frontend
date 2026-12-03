@@ -10,8 +10,8 @@ import { useTranslation } from "react-i18next";
 const ICON = `${process.env.PUBLIC_URL || ""}/assets/afc-icon.svg`;
 const ICON_WHITE = `${process.env.PUBLIC_URL || ""}/assets/afc-icon-white.svg`;
 
-// Same props as before: <LoadingSpinner open={loading} />
-const LoadingSpinner = ({ open }) => {
+// <LoadingSpinner open={loading} />. With no `open` prop it is shown, so <LoadingSpinner /> works as "still loading".
+const LoadingSpinner = ({ open = true }) => {
   const { t } = useTranslation();
 
   return (

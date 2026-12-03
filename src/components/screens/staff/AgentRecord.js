@@ -926,7 +926,7 @@ const AgentRecord = ({ role, user }) => {
       </FormDialog>
 
       <CustomSnackbar {...snackbar} onClose={handleClose} />
-      <LoadingSpinner open={busy} />
+      <LoadingSpinner open={busy || loading} />
     </div>
   );
 };

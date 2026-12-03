@@ -22,7 +22,6 @@ import {
   Checkbox,
   FormControlLabel,
   FormHelperText,
-  CircularProgress,
 } from "@mui/material";
 
 import "../styles/signUp.css";
@@ -241,7 +240,7 @@ const SignUp = () => {
       <div className="signup-container">
         <div className="signup-box">
           <AuthLogo />
-          <CircularProgress size={36} thickness={4} />
+          <LoadingSpinner />
           <p className="signup-subtitle">Checking your invitation…</p>
         </div>
       </div>

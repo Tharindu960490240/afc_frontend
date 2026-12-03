@@ -158,7 +158,7 @@ const Holidays = ({ role }) => {
         onCancel={() => setToRemove(null)}
       />
       <CustomSnackbar {...snackbar} onClose={handleClose} />
-      <LoadingSpinner open={busy} />
+      <LoadingSpinner open={busy || loading} />
     </div>
   );
 };

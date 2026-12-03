@@ -10,6 +10,7 @@ import { COUNTRIES } from "../../../const/countries";
 import { getHomeRoute } from "../../../const/roles";
 import { ListTable } from "../admin/ListKit";
 import { Badge, Btn, Field, Notice, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const OUTCOMES = [{ value: "pending", label: "Pending" }, { value: "submitted", label: "Submitted" }, { value: "not_proceeding", label: "Not proceeding" }];
 const TONE = { pending: "warning", submitted: "success", not_proceeding: "neutral" };
@@ -51,6 +52,7 @@ const MyLeads = ({ role }) => {
         <h1>My leads</h1>
         <p>Keep a record of the students you are talking to. Update the outcome as things move on. AFC can see this list.</p>
       </div>
+      <LoadingSpinner open={!data} />
       {data && !data.eligible && <Notice severity="info" sx={{ mb: 2 }}>You can log leads once the college has approved your application.</Notice>}
       {data && data.eligible && (
         <ListTable

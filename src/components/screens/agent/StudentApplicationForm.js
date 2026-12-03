@@ -72,7 +72,7 @@ const StudentApplicationForm = ({ role }) => {
         <div className="is-wide" key="eng-table">
           <h3 style={{ margin: "12px 0 4px" }}>{fd.h}</h3>
           {(cfg.english_requirements || []).length > 0 && (
-            <details style={{ marginBottom: 8 }}>
+            <details style={{ marginBottom: 16 }}>
               <summary style={{ cursor: "pointer" }}>English evidence AFC accepts (English Comparison Table)</summary>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ borderCollapse: "collapse", fontSize: 13, marginTop: 6 }}>
@@ -139,7 +139,7 @@ const StudentApplicationForm = ({ role }) => {
           <div className="is-wide">
             <strong style={{ display: "block", marginBottom: 4 }}>{fd.label}</strong>
             {rows.map((r, n) => (
-              <div className="field-grid" key={n} style={{ marginBottom: 8 }}>
+              <div className="field-grid" key={n} style={{ marginBottom: 16 }}>
                 <Field label="Qualification" value={r.name || ""} disabled={!editable} onChange={(e) => setRow(n, { name: e.target.value })} />
                 <Field label="Institution" value={r.institution || ""} disabled={!editable} onChange={(e) => setRow(n, { institution: e.target.value })} />
                 <Field label="Year" type="number" value={r.year || ""} disabled={!editable} onChange={(e) => setRow(n, { year: e.target.value })} />

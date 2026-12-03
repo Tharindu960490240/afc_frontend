@@ -157,7 +157,7 @@ const Users = ({ role, user }) => {
           label="Users"
           head={["Name", "Role", "Status", "Last sign-in", "Joined", { label: "Actions" }]}
           isEmpty={!rows.length}
-          emptyText={loadingList ? "Loading users..." : "No users match these filters."}
+          emptyText={loadingList ? "" : "No users match these filters."}
         >
           {rows.map((u) => {
             const isSelf = user && u.id === user.id;
@@ -239,7 +239,7 @@ const Users = ({ role, user }) => {
       />
 
       <CustomSnackbar {...snackbar} onClose={handleClose} />
-      <LoadingSpinner open={working} />
+      <LoadingSpinner open={working || loadingList} />
     </div>
   );
 };

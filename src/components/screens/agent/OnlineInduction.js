@@ -3,6 +3,7 @@ import { acknowledgePolicy, completeInductionModule, getOnlineInduction } from "
 import { formatDateTime } from "../admin/shared";
 import { ListTable } from "../admin/ListKit";
 import { Badge, Btn, Notice, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const STAGE_TEXT = {
   not_started: "Start with module 1. You complete the modules in order.",
@@ -26,7 +27,7 @@ const OnlineInduction = ({ showMessage }) => {
   };
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!data) return <div className="admin-panel admin-empty">Loading...</div>;
+  if (!data) return <LoadingSpinner />;
   if (!data.eligible) {
     return (
       <div className="admin-panel admin-empty">

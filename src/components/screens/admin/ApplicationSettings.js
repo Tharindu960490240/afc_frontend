@@ -102,7 +102,7 @@ const ApplicationSettings = ({ role }) => {
         <p className="app-hint">The student ticks every statement. These match the declaration on the AFC enrolment form.</p>
         {errors.declaration_items && <Notice severity="error" sx={{ mb: 1 }}>{errors.declaration_items}</Notice>}
         {s.declaration_items.map((t, n) => (
-          <div key={n} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
+          <div key={n} style={{ display: "flex", gap: 8, marginBottom: 18, alignItems: "flex-start" }}>
             <div style={{ flex: 1 }}><Field label={`Statement ${n + 1}`} multiline rows={2} value={t} onChange={(e) => setItem(n, e.target.value)} /></div>
             <Btn kind="danger" disabled={s.declaration_items.length < 2} onClick={() => set({ declaration_items: s.declaration_items.filter((_, i) => i !== n) })}>Remove</Btn>
           </div>
@@ -161,8 +161,8 @@ const ApplicationSettings = ({ role }) => {
             <h3 style={{ margin: "8px 0 4px" }}>English language evidence (English Comparison Table)</h3>
             <p className="app-hint">The English evidence AFC accepts. Staff see this table and are warned when a student's IELTS, PTE or TOEFL score is below the minimum or the result is too old. The warning does not stop the application.</p>
             {eng.map((r, i) => (
-              <div key={i} style={{ border: "1px solid #d5d7ee", borderRadius: 8, padding: 10, marginBottom: 8 }}>
-                <div className="field-grid">
+              <div key={i} style={{ border: "1px solid #d5d7ee", borderRadius: 8, padding: 14, marginBottom: 14 }}>
+                <div className="field-grid" style={{ marginBottom: 12 }}>
                   <Field label="Method" value={r.method || ""} onChange={(e) => setEng(i, { method: e.target.value })} />
                   <Field label="Overall score" value={r.overall || ""} onChange={(e) => setEng(i, { overall: e.target.value })} />
                   <Field label="Individual score" value={r.individual || ""} onChange={(e) => setEng(i, { individual: e.target.value })} />
@@ -174,21 +174,25 @@ const ApplicationSettings = ({ role }) => {
                 <Btn size="small" kind="danger" onClick={() => set({ english_requirements: eng.filter((_, j) => j !== i) })}>Remove this row</Btn>
               </div>
             ))}
-            <Btn size="small" onClick={() => set({ english_requirements: [...eng, { method: "", overall: "", individual: "", comments: "" }] })}>Add a row</Btn>
+            <div style={{ margin: "6px 0 22px" }}>
+              <Btn size="small" onClick={() => set({ english_requirements: [...eng, { method: "", overall: "", individual: "", comments: "" }] })}>Add a row</Btn>
+            </div>
             <Field label="Note under the table" wide multiline rows={2} value={s.english_note || ""} onChange={(e) => set({ english_note: e.target.value })} />
           </div>
           <div className="is-wide">
             <h3 style={{ margin: "8px 0 4px" }}>Points for AFC to confirm</h3>
             <p className="app-hint">AFC marked these parts of its Letter of Offer for checking. Tick each one when AFC has confirmed it. Staff see how many are still open when they issue a letter.</p>
             {points.map((p, i) => (
-              <div key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 8, alignItems: "center", marginBottom: 6 }}>
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 8, alignItems: "center", marginBottom: 16 }}>
                 <CheckField label="" checked={Boolean(p.done)} onChange={(on) => setPoint(i, { done: on })} />
                 <Field label={`Point ${i + 1}`} value={p.text} onChange={(e) => setPoint(i, { text: e.target.value })} />
                 <Btn size="small" kind="danger" onClick={() => set({ loo_open_points: points.filter((_, j) => j !== i) })}>Remove</Btn>
               </div>
             ))}
             {errors.loo_open_points && <Notice severity="error">{errors.loo_open_points}</Notice>}
-            <Btn size="small" kind="outline" onClick={() => set({ loo_open_points: [...points, { text: "", done: false }] })}>Add a point</Btn>
+            <div style={{ margin: "6px 0 16px" }}>
+              <Btn size="small" kind="outline" onClick={() => set({ loo_open_points: [...points, { text: "", done: false }] })}>Add a point</Btn>
+            </div>
           </div>
           <CheckField wide label="AFC has confirmed this wording. Letters can now be issued." checked={Boolean(s.letters_confirmed)} onChange={(on) => set({ letters_confirmed: on })} />
         </div>
@@ -202,7 +206,7 @@ const ApplicationSettings = ({ role }) => {
         <p className="app-hint">Tick Required for the documents an agent must upload before submitting. A document type is switched off, never deleted. The signed enrolment form must stay required.</p>
         {errors.items && <Notice severity="error" sx={{ mb: 1 }}>{errors.items}</Notice>}
         {types.map((t, n) => (
-          <div key={t.key || `new${n}`} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
+          <div key={t.key || `new${n}`} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
             <div style={{ flex: "1 1 280px" }}><Field label="Document" value={t.label} error={errors[`items.${n}.label`]} onChange={(e) => setType(n, { label: e.target.value })} /></div>
             <CheckField label="Required" checked={t.required && t.active} disabled={!t.active} onChange={(on) => setType(n, { required: on })} />
             <CheckField label="In use" checked={t.active} onChange={(on) => setType(n, { active: on })} />
@@ -229,7 +233,7 @@ const ApplicationSettings = ({ role }) => {
           ))}
         </ul>
         <div className="app-card" style={{ marginTop: 12 }}>
-          <div className="field-grid">
+          <div className="field-grid" style={{ marginBottom: 14 }}>
             <Field label="Form name" value={formLabel} error={errors.label} inputProps={{ maxLength: 160 }} onChange={(e) => setFormLabel(e.target.value)} />
           </div>
           <FilePick key={pickKey} id="sf-file" label="File" file={formFile} error={errors.file} onChange={setFormFile} />

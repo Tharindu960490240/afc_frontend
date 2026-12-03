@@ -11,6 +11,7 @@ import { getHomeRoute } from "../../../const/roles";
 import { exportAudit, listAudit } from "../../../services/comsService";
 import { SearchBar, useDebounced } from "../admin/ListKit";
 import { DataTable, FilterField, Panel, TabBar, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const PAGE_SIZE = 25;
 const ENTITIES = [
@@ -86,7 +87,8 @@ const AuditLog = ({ role }) => {
             />
         </SearchBar>
 
-        <DataTable label="Audit log" head={["When", "Who", "What"]} isEmpty={!rows.length} emptyText={loading ? "Loading..." : "Nothing recorded for this view."}>
+        <LoadingSpinner open={!!loading} />
+        <DataTable label="Audit log" head={["When", "Who", "What"]} isEmpty={!rows.length} emptyText={loading ? "" : "Nothing recorded for this view."}>
           {rows.map((r) => (
             <TableRow key={r.id}>
               <TableCell>{formatDateTime(r.created_at)}</TableCell>

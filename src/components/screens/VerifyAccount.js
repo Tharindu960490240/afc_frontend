@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { CheckCircle, ErrorOutline } from "@mui/icons-material";
-import CircularProgress from "@mui/material/CircularProgress";
 
 import AuthLogo from "../AuthLogo";
 import { verifyEmail } from "../../services/authService";
@@ -9,6 +8,7 @@ import { verifyEmail } from "../../services/authService";
 import "../styles/verifyAccount.css";
 
 import { useTranslation } from "react-i18next";
+import LoadingSpinner from "./LoadingSpinner";
 
 const VerifyAccount = () => {
   const { t } = useTranslation();
@@ -56,7 +56,7 @@ const VerifyAccount = () => {
 
         {status === "verifying" && (
           <>
-            <CircularProgress size={40} thickness={4} />
+            <LoadingSpinner />
             <h2 className="verify-title">
               {t("verify_account_page.verifyingAccount")}
             </h2>

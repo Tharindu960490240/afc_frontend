@@ -8,6 +8,7 @@ import { getMyCommunications } from "../../../services/comsService";
 import { getHomeRoute } from "../../../const/roles";
 import { ListTable } from "../admin/ListKit";
 import { Badge, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const CA_LABEL = { sent: "Action needed", implemented: "Completed", not_implemented: "Not completed" };
 const CA_TONE = { sent: "warning", implemented: "success", not_implemented: "danger" };
@@ -38,6 +39,7 @@ const MyCommunications = ({ role }) => {
           ))}
         </div>
       )}
+      <LoadingSpinner open={!data} />
       {data && (
         <ListTable
           label="Communications"

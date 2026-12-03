@@ -7,6 +7,7 @@ import {
   logCommunication, saveMonitoringReview, updateCorrectiveAction,
 } from "../../../services/comsService";
 import { Badge, Btn, CheckField, Field, Notice, Panel, TableCell, TableRow, DataTable } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -243,7 +244,7 @@ export const MonitoringPanel = ({ agent, role, showMessage, onChanged }) => {
     return p.run(() => correctiveStep(agent.id, p.target.id, p.dialog === "implemented" ? "implemented" : "not-implemented", { note: p.form.note.trim() }), p.dialog === "implemented" ? "Marked as implemented." : "Recorded as not implemented. The Director and CEO have been told.");
   };
 
-  if (!d) return <Panel><div className="admin-empty">Loading...</div></Panel>;
+  if (!d) return <Panel><LoadingSpinner /></Panel>;
   return (
     <>
       <Panel>

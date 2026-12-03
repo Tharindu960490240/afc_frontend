@@ -3,6 +3,7 @@ import { downloadMyMaterial, getMyMaterials } from "../../../services/comsServic
 import { formatDate } from "../admin/shared";
 import { ListTable } from "../admin/ListKit";
 import { Btn, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const formatBytes = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -12,7 +13,7 @@ const MyMaterials = ({ showMessage }) => {
   useEffect(() => {
     getMyMaterials().then((res) => setData(res.success ? res.data : { unlocked: false, materials: [] }));
   }, []);
-  if (!data) return <div className="admin-panel admin-empty">Loading...</div>;
+  if (!data) return <LoadingSpinner />;
   if (!data.unlocked) {
     return (
       <div className="admin-panel admin-empty">

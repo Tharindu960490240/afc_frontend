@@ -137,9 +137,7 @@ const MyAgreement = ({ role }) => {
         </p>
       </div>
 
-      {loading && (
-        <div className="admin-panel admin-empty">Loading your agreement...</div>
-      )}
+      <LoadingSpinner open={loading} />
 
       {!loading && !open && !current && (
         <div className="admin-panel admin-empty">

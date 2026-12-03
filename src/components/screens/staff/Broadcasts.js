@@ -10,6 +10,7 @@ import { broadcastStep, createBroadcast, getBroadcast, listBroadcasts, updateBro
 import { getHomeRoute } from "../../../const/roles";
 import { ListTable } from "../admin/ListKit";
 import { Badge, Btn, Field, Notice, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const KINDS = [{ value: "product", label: "Product update" }, { value: "fee", label: "Fee update" }, { value: "policy", label: "Policy update" }, { value: "other", label: "Other" }];
 const TONE = { draft: "warning", approved: "info", sent: "success", cancelled: "neutral" };
@@ -66,6 +67,7 @@ const Broadcasts = ({ role }) => {
         <h1>Updates to agents</h1>
         <p>Tell active agents about product, fee and policy changes. The wording is drafted for you to edit, a Director or the CEO approves it, and the system sends it and records when each agent was told. Agents must hear within 24 hours of any material change.</p>
       </div>
+      <LoadingSpinner open={list === null} />
       {list !== null && (
         <ListTable
           label="Updates to agents"

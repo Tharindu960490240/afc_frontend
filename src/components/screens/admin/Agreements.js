@@ -9,6 +9,7 @@ import { SearchBar, useDebounced } from "./ListKit";
 import { Btn, DataTable, Panel, TabBar, TableCell, TableRow } from "../../ui";
 import { exportAgreements, listAgreements, downloadAgreementPdf } from "../../../services/agreementService";
 import { getHomeRoute } from "../../../const/roles";
+import LoadingSpinner from "../LoadingSpinner";
 
 const PAGE_SIZE = 10;
 
@@ -90,7 +91,7 @@ const Agreements = ({ role }) => {
           label="Agreements"
           head={["Agent", "Agreement", "Status", "Sent", "Expires", { label: "Actions" }]}
           isEmpty={!rows.length}
-          emptyText={loadingList ? "Loading agreements..." : "No agreements here yet. Send one from the Agents page."}
+          emptyText={loadingList ? "" : "No agreements here yet. Send one from the Agents page."}
         >
           {rows.map((a) => (
             <TableRow key={a.id}>
@@ -127,6 +128,7 @@ const Agreements = ({ role }) => {
           ))}
         </DataTable>
 
+        <LoadingSpinner open={!!loadingList} />
         <Pager page={page} limit={PAGE_SIZE} total={total} disabled={loadingList} onChange={setPage} />
       </Panel>
 

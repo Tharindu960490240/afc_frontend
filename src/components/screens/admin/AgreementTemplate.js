@@ -109,7 +109,7 @@ const AgreementTemplate = () => {
         </p>
       </div>
 
-      {loading && <div className="admin-panel admin-empty">Loading template...</div>}
+      <LoadingSpinner open={loading} />
 
       {!loading && meta && (
         <>

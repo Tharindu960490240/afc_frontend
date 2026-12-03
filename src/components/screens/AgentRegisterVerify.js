@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CheckCircle, ErrorOutline } from "@mui/icons-material";
-import CircularProgress from "@mui/material/CircularProgress";
 
 import "../styles/signUp.css";
 
 import AuthLogo from "../AuthLogo";
 import { verifyAgentEmail } from "../../services/registrationService";
+import LoadingSpinner from "./LoadingSpinner";
 
 // The page the "Confirm my email" button in the registration email opens.
 const AgentRegisterVerify = () => {
@@ -35,7 +35,7 @@ const AgentRegisterVerify = () => {
 
         {status === "checking" && (
           <>
-            <CircularProgress size={36} thickness={4} />
+            <LoadingSpinner />
             <p className="signup-subtitle">Confirming your email...</p>
           </>
         )}

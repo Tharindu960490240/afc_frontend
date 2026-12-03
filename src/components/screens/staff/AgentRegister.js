@@ -285,7 +285,7 @@ const AgentRegister = ({ role }) => {
           </Table>
           {!rows.length && (
             <div className="admin-empty">
-              {loadingList ? "Loading agents..." : "No agents match this view."}
+              {loadingList ? "" : "No agents match this view."}
             </div>
           )}
         </TableContainer>
@@ -336,7 +336,7 @@ const AgentRegister = ({ role }) => {
       </FormDialog>
 
       <CustomSnackbar {...snackbar} onClose={handleClose} />
-      <LoadingSpinner open={busy} />
+      <LoadingSpinner open={busy || loadingList} />
     </div>
   );
 };

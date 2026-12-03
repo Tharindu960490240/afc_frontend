@@ -11,6 +11,7 @@ import OnlineInduction from "./OnlineInduction";
 import MyMaterials from "./MyMaterials";
 import { ListTable } from "../admin/ListKit";
 import { Btn, Notice, TabbedPanel, TableCell, TableRow } from "../../ui";
+import LoadingSpinner from "../LoadingSpinner";
 
 const MODE_LABEL = { online: "Online", in_person: "In person", phone: "By phone" };
 
@@ -44,7 +45,7 @@ const MyInduction = ({ role }) => {
       {tab === "materials" && <MyMaterials showMessage={showMessage} />}
       <CustomSnackbar {...snackbar} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
 
-      {tab === "session" && !data && <div className="admin-panel admin-empty">Loading...</div>}
+      <LoadingSpinner open={tab === "session" && !data} />
 
       {tab === "session" && data && !data.eligible && (
         <div className="admin-panel admin-empty">

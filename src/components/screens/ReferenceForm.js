@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CheckCircle, ErrorOutline } from "@mui/icons-material";
-import CircularProgress from "@mui/material/CircularProgress";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormHelperText from "@mui/material/FormHelperText";
@@ -14,6 +13,7 @@ import "../styles/coms.css";
 import AuthLogo from "../AuthLogo";
 import { Btn, Field, Notice } from "../ui";
 import { getReferenceForm, submitReferenceForm } from "../../services/comsService";
+import LoadingSpinner from "./LoadingSpinner";
 
 // The page a referee opens from the email: no account, one single-use link.
 const ReferenceForm = () => {
@@ -83,7 +83,7 @@ const ReferenceForm = () => {
 
         {state === "loading" && (
           <>
-            <CircularProgress size={36} thickness={4} />
+            <LoadingSpinner />
             <p className="signup-subtitle">Opening the form...</p>
           </>
         )}
