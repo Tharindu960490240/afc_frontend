@@ -67,6 +67,27 @@ const StudentApplicationForm = ({ role }) => {
     return out && <React.Fragment key={fd.h ? `h${i}` : `${fd.s}.${fd.f}`}>{out}</React.Fragment>;
   };
   const renderInner = (fd, i) => {
+    if (fd.h === "English test") {
+      return (
+        <div className="is-wide" key="eng-table">
+          <h3 style={{ margin: "12px 0 4px" }}>{fd.h}</h3>
+          {(cfg.english_requirements || []).length > 0 && (
+            <details style={{ marginBottom: 8 }}>
+              <summary style={{ cursor: "pointer" }}>English evidence AFC accepts (English Comparison Table)</summary>
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ borderCollapse: "collapse", fontSize: 13, marginTop: 6 }}>
+                  <thead><tr>{["Method", "Overall", "Individual", "Comments"].map((h) => <th key={h} style={{ textAlign: "left", border: "1px solid #d5d7ee", padding: "4px 8px" }}>{h}</th>)}</tr></thead>
+                  <tbody>{cfg.english_requirements.map((r) => (
+                    <tr key={r.method}>{[r.method, r.overall, r.individual, r.comments].map((c, i) => <td key={i} style={{ border: "1px solid #d5d7ee", padding: "4px 8px", verticalAlign: "top" }}>{c}</td>)}</tr>
+                  ))}</tbody>
+                </table>
+              </div>
+              {cfg.english_note && <p className="app-hint">{cfg.english_note}</p>}
+            </details>
+          )}
+        </div>
+      );
+    }
     if (fd.h) return <h3 className="is-wide" style={{ margin: "12px 0 0" }}>{fd.h}</h3>;
     if (fd.showIf && !fd.showIf(data, ctx)) return null;
     const value = getIn(data[fd.s] || {}, fd.f);

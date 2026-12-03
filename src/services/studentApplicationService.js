@@ -48,5 +48,5 @@ export const letterHistory = (id) => apiRequest(E.STAFF_ACTION(id, "letters"));
 export const downloadLetterVersion = (id, letterId, name) => apiDownload(E.STAFF_ACTION(id, `letters/${letterId}/file`), name || "Letter of Offer.pdf");
 export const confirmPayment = (id, note) => post(id, "payment", note ? { note } : {});
 export const recordCoe = (id, payload) => post(id, "coe", payload);
-export const issueVoe = (id) => post(id, "voe");
+export const issueVoe = (id, student_id) => post(id, "voe", { student_id });
 export const downloadOutput = (id, kind, name) => apiDownload(E.FILE(id, kind), name || "document");

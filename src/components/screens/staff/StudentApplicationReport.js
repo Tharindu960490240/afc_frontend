@@ -61,7 +61,7 @@ const StudentApplicationReport = ({ role }) => {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 16 }}>
             <Card label="Submitted" value={t.submitted ?? 0} hint={`${t.open ?? 0} still open`} />
             <Card label="Offered" value={t.offered ?? 0} hint={`${t.not_offered ?? 0} not offered`} />
-            <Card label="CoE issued" value={t.coe_issued ?? 0} hint={`${t.withdrawn ?? 0} withdrawn`} />
+            <Card label="CoE or VoE issued" value={t.coe_issued ?? 0} hint={`${t.withdrawn ?? 0} withdrawn`} />
             <Card label="Average days to decision" value={t.avg_days ?? "-"} hint={`${t.decided ?? 0} decided`} />
             <Card label="Decided on time" value={onTime(t)} hint={`${t.on_time ?? 0} of ${t.decided ?? 0}`} />
             <Card label="Needs a closer look" value={(t.late_submissions ?? 0) + (t.duplicates ?? 0)} hint={`${t.late_submissions ?? 0} late, ${t.duplicates ?? 0} possible duplicates`} />

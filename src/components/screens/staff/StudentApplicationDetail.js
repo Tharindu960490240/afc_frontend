@@ -112,6 +112,7 @@ const StudentApplicationDetail = ({ role }) => {
   const attention = [
     app.late_submission && "The agent submitted this more than 24 hours after receiving the documents (Education Agent Agreement).",
     app.needs_transfer_review && "The student may be inside 12 months of a principal course with another provider. Check release before offering (National Code Standard 7).",
+    ...(app.english_check || []).map((m) => `English: ${m} Check the English Comparison Table and ask for other evidence if needed.`),
     app.wants_credit && "The student wants to apply for credit transfer or RPL. Ask the agent for the Credit Transfer / RPL form.",
   ].filter(Boolean);
 
@@ -138,6 +139,7 @@ const StudentApplicationDetail = ({ role }) => {
     if (dialog === "revise") return run(() => reviseLetter(id, (form.reason || "").trim()), "The letter is back to a draft. The old version is kept in the history.");
     if (dialog === "payment") return run(() => confirmPayment(id, (form.note || "").trim()), "Payment confirmed. The CoE Administrator has been told.");
     if (dialog === "coe") return coe();
+    if (dialog === "voe") return run(() => issueVoe(id, (form.student_id || "").trim()), "Verification of Enrolment issued and the agent told.");
     return null;
   };
   const coe = async () => {
@@ -242,9 +244,9 @@ const StudentApplicationDetail = ({ role }) => {
               {app.coe && app.coe.has_file && <Btn onClick={() => downloadOutput(id, "coe", "CoE.pdf")}>Open file</Btn>}
             </li>
             <li>
-              <span style={{ flex: 1 }}><strong>Verification of Enrolment</strong><small>{app.voe ? `Issued ${formatDateTime(app.voe.at)}` : "Made from the AFC template after the CoE is recorded"}</small></span>
+              <span style={{ flex: 1 }}><strong>Verification of Enrolment</strong><small>{app.voe ? `Issued ${formatDateTime(app.voe.at)}` : "Issued instead of a CoE, for a student who does not need a CoE"}</small></span>
               <Badge tone={app.voe ? "success" : "neutral"} label={app.voe ? "Issued" : "Waiting"} />
-              {app.can_issue_voe && <Btn kind="primary" disabled={busy} onClick={() => act(() => issueVoe(id), "Issued and the agent told.")}>Issue</Btn>}
+              {app.can_issue_voe && <Btn kind="primary" disabled={busy} onClick={() => { setErrors({}); setForm({}); setDialog("voe"); }}>Issue a VoE instead</Btn>}
               {app.voe && <Btn onClick={() => downloadOutput(id, "voe", "Verification of Enrolment.pdf")}>Open PDF</Btn>}
             </li>
           </ul>
@@ -398,6 +400,9 @@ const StudentApplicationDetail = ({ role }) => {
         <Field label="CoE number" value={form.coe_number || ""} error={errors.coe_number} inputProps={{ maxLength: 20 }} onChange={(e) => setForm((f) => ({ ...f, coe_number: e.target.value }))} />
         <Field label="Date issued" type="date" InputLabelProps={{ shrink: true }} value={form.issued_on || ""} error={errors.issued_on} onChange={(e) => setForm((f) => ({ ...f, issued_on: e.target.value }))} />
         <FilePick id="coe-file" label="PRISMS confirmation (optional)" file={form.file} error={errors.file} onChange={(f) => setForm((x) => ({ ...x, file: f }))} />
+      </FormDialog>
+      <FormDialog open={dialog === "voe"} title="Issue a Verification of Enrolment" intro="Use this only for a student who is not required to have a CoE. It is issued instead of the CoE, so the CoE cannot be recorded afterwards. Enter AFC's student ID for this student." submitLabel="Issue VoE" onSubmit={submitDialog} onCancel={close}>
+        <Field label="Student's ID" value={form.student_id || ""} error={errors.student_id} inputProps={{ maxLength: 30 }} onChange={(e) => setForm((f) => ({ ...f, student_id: e.target.value }))} />
       </FormDialog>
       <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
     </div>

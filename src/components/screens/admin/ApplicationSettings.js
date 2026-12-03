@@ -56,7 +56,15 @@ const ApplicationSettings = ({ role }) => {
   const setMail = (key, part, value) => set({ email_text: { ...(s.email_text || {}), [key]: { ...((s.email_text || {})[key] || {}), [part]: value } } });
   // only what differs from the built-in wording is saved
   const mailsToSave = () => Object.fromEntries(Object.entries(s.email_text || {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([part, val]) => val.trim() && val.trim() !== ((defaults[k] || {})[part] || "").trim()).map(([part, val]) => [part, val.trim()]))]).filter(([, v]) => Object.keys(v).length));
-  const saveSettings = () => run(() => saveApplicationSettings({ ...s, email_text: mailsToSave(), draft_reminder_days: Number(s.draft_reminder_days) || 0, loo_campus_locations: campusLocations(), intake_dates: intakeDates(), loo_open_points: points.map((p) => ({ ...p, text: p.text.trim() })).filter((p) => p.text), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
+  const eng = (s && s.english_requirements) || [];
+  const setEng = (i, patch) => set({ english_requirements: eng.map((r, n) => (n === i ? { ...r, ...patch } : r)) });
+  const numOrNull = (v) => (v === "" || v == null ? null : Number(v));
+  const englishToSave = () => eng.filter((r) => (r.method || "").trim()).map((r) => {
+    const out = { method: r.method.trim(), overall: (r.overall || "").trim(), individual: (r.individual || "").trim(), comments: (r.comments || "").trim() };
+    if (r.test) Object.assign(out, { test: r.test, min_overall: numOrNull(r.min_overall), min_each: numOrNull(r.min_each), max_age_years: numOrNull(r.max_age_years) });
+    return out;
+  });
+  const saveSettings = () => run(() => saveApplicationSettings({ ...s, english_requirements: englishToSave(), email_text: mailsToSave(), draft_reminder_days: Number(s.draft_reminder_days) || 0, loo_campus_locations: campusLocations(), intake_dates: intakeDates(), loo_open_points: points.map((p) => ({ ...p, text: p.text.trim() })).filter((p) => p.text), loo_instalments: { count: Number((s.loo_instalments || {}).count), every_weeks: Number((s.loo_instalments || {}).every_weeks) }, docs_deadline_hours: Number(s.docs_deadline_hours), assessment_working_days: Number(s.assessment_working_days), declaration_items: s.declaration_items.map((x) => x.trim()).filter(Boolean) }), "Settings saved.");
   const saveTypes = () => run(() => saveDocumentTypes(types.map((t) => ({ ...(t.key ? { key: t.key } : {}), label: t.label.trim(), required: t.required && t.active, active: t.active }))), "Document list saved.");
   const sendForm = async () => {
     if (formLabel.trim().length < 3) return setErrors({ label: "Name the form" });
@@ -147,7 +155,28 @@ const ApplicationSettings = ({ role }) => {
             helper='A line starting "# " is a heading, "- " a bullet, "|| a | b" a table row, and a blank line starts a new paragraph.' />
           <Field label="Terms and conditions (everything after the payment schedule)" wide multiline rows={24} value={s.loo_terms || ""} error={errors.loo_terms} onChange={(e) => set({ loo_terms: e.target.value })}
             helper='"# " heading, "## " bold line, "- " bullet, "| a | b" table row (the first row is the header), blank line between paragraphs. The signature boxes are added after this text.' />
-          <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })} />
+          <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })}
+            helper="Keep {{details}} on its own line: the student and course tables go there. Other fields: {{date_short}}, {{college_name}}, {{college_phone}}, {{college_email}}, {{his_her}}, {{signer_name}}, {{signer_title}}." />
+          <div className="is-wide">
+            <h3 style={{ margin: "8px 0 4px" }}>English language evidence (English Comparison Table)</h3>
+            <p className="app-hint">The English evidence AFC accepts. Staff see this table and are warned when a student's IELTS, PTE or TOEFL score is below the minimum or the result is too old. The warning does not stop the application.</p>
+            {eng.map((r, i) => (
+              <div key={i} style={{ border: "1px solid #d5d7ee", borderRadius: 8, padding: 10, marginBottom: 8 }}>
+                <div className="field-grid">
+                  <Field label="Method" value={r.method || ""} onChange={(e) => setEng(i, { method: e.target.value })} />
+                  <Field label="Overall score" value={r.overall || ""} onChange={(e) => setEng(i, { overall: e.target.value })} />
+                  <Field label="Individual score" value={r.individual || ""} onChange={(e) => setEng(i, { individual: e.target.value })} />
+                  <Field label="Comments" wide multiline rows={2} value={r.comments || ""} onChange={(e) => setEng(i, { comments: e.target.value })} />
+                  {r.test && <Field label={`Minimum overall (${r.test})`} type="number" value={r.min_overall ?? ""} onChange={(e) => setEng(i, { min_overall: e.target.value })} />}
+                  {r.test && <Field label="Minimum for each part (blank for none)" type="number" value={r.min_each ?? ""} onChange={(e) => setEng(i, { min_each: e.target.value })} />}
+                  {r.test && <Field label="Result valid for (years)" type="number" value={r.max_age_years ?? ""} onChange={(e) => setEng(i, { max_age_years: e.target.value })} />}
+                </div>
+                <Btn size="small" kind="danger" onClick={() => set({ english_requirements: eng.filter((_, j) => j !== i) })}>Remove this row</Btn>
+              </div>
+            ))}
+            <Btn size="small" onClick={() => set({ english_requirements: [...eng, { method: "", overall: "", individual: "", comments: "" }] })}>Add a row</Btn>
+            <Field label="Note under the table" wide multiline rows={2} value={s.english_note || ""} onChange={(e) => set({ english_note: e.target.value })} />
+          </div>
           <div className="is-wide">
             <h3 style={{ margin: "8px 0 4px" }}>Points for AFC to confirm</h3>
             <p className="app-hint">AFC marked these parts of its Letter of Offer for checking. Tick each one when AFC has confirmed it. Staff see how many are still open when they issue a letter.</p>

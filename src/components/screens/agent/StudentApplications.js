@@ -17,7 +17,7 @@ export const STATUS = {
   under_review: { label: "Under review", tone: "info" },
   info_requested: { label: "More information needed", tone: "warning" },
   decision_made: { label: "Decision made", tone: "success" },
-  coe_issued: { label: "CoE issued", tone: "success" },
+  coe_issued: { label: "CoE or VoE issued", tone: "success" },
   withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
