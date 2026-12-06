@@ -18,6 +18,9 @@ import VerifyAccount from "./components/screens/VerifyAccount";
 import AgentRegister from "./components/screens/AgentRegister";
 import AgentRegisterVerify from "./components/screens/AgentRegisterVerify";
 import MyProfile from "./components/screens/MyProfile";
+import MicrosoftCallback from "./components/screens/MicrosoftCallback";
+import Reports from "./components/screens/admin/Reports";
+import Security from "./components/screens/admin/Security";
 import ChangePassword from "./components/screens/ChangePassword";
 import "./App.css";
 import { getHomeRoute, ROLES, STAFF_ROLES } from "./const/roles";
@@ -397,6 +400,22 @@ const App = () => {
             }
           />
           <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.ADMIN]}>
+                <Reports role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/security"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.ADMIN]}>
+                <Security role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin/settings"
             element={
               <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.ADMIN]}>
@@ -531,6 +550,7 @@ const App = () => {
           />
 
           <Route path="/signin" element={<SignIn onSignIn={handleSignIn} />} />
+          <Route path="/auth/microsoft/callback" element={<MicrosoftCallback onSignIn={handleSignIn} />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/signup/:token" element={<SignUp />} />
           <Route path="/register/agent" element={<AgentRegister />} />

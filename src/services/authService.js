@@ -62,3 +62,19 @@ export const verifyEmail = async () => ({
   success: false,
   message: "Email verification is no longer needed. Please sign in.",
 });
+
+// ---------- Two-step sign-in (Phase 6) ----------
+// loginUser can now answer { mfa_required, mfa_token } (enter a code) or { mfa_setup_required, mfa_token } (set it up now).
+export const getAuthConfig = () => request(API_ENDPOINTS.AUTH.CONFIG);
+export const verifyMfa = (mfa_token, code) => request(API_ENDPOINTS.AUTH.MFA_VERIFY, { method: "POST", body: { mfa_token, code } });
+export const mfaSetupStart = (mfa_token) => request(API_ENDPOINTS.AUTH.MFA_SETUP_START, { method: "POST", body: { mfa_token } });
+export const mfaSetupFinish = (mfa_token, code) => request(API_ENDPOINTS.AUTH.MFA_SETUP_FINISH, { method: "POST", body: { mfa_token, code } });
+export const microsoftStart = () => request(API_ENDPOINTS.AUTH.MICROSOFT_START);
+export const microsoftCallback = (code, state) => request(API_ENDPOINTS.AUTH.MICROSOFT_CALLBACK, { method: "POST", body: { code, state } });
+
+// Signed-in: manage my own two-step sign-in
+export const getMyMfa = (token) => request(API_ENDPOINTS.AUTH.MY_MFA, { token });
+export const startMyMfa = (token) => request(API_ENDPOINTS.AUTH.MY_MFA_START, { method: "POST", token });
+export const confirmMyMfa = (token, code) => request(API_ENDPOINTS.AUTH.MY_MFA_CONFIRM, { method: "POST", token, body: { code } });
+export const disableMyMfa = (token, password, code) => request(API_ENDPOINTS.AUTH.MY_MFA_DISABLE, { method: "POST", token, body: { password, code } });
+export const newMyRecoveryCodes = (token, code) => request(API_ENDPOINTS.AUTH.MY_MFA_RECOVERY, { method: "POST", token, body: { code } });

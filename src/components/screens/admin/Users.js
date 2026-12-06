@@ -7,7 +7,7 @@ import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 import { ConfirmDialog, ExportButton, Pager, formatDate, formatDateTime } from "./shared";
 import { Badge, Btn, DataTable, FilterField, Panel, TONE_BY_STATUS, TabBar, TableCell, TableRow } from "../../ui";
-import { exportUsers, listUsers, setUserAuthorised, setUserStatus } from "../../../services/adminService";
+import { exportUsers, listUsers, resetUserMfa, setUserAuthorised, setUserStatus } from "../../../services/adminService";
 import { ROLES, ROLE_LABELS, STAFF_ROLES, getHomeRoute } from "../../../const/roles";
 
 const PAGE_SIZE = 10;
@@ -46,6 +46,13 @@ const Users = ({ role, user }) => {
     setWorking(false);
     if (res.success) { showMessage(res.data.is_authorised_staff ? `${u.first_name} is now authorised staff.` : `${u.first_name} is no longer authorised staff.`); load(); }
     else showMessage(res.message || "Could not update this user.", "error");
+  };
+  const resetMfa = async (u) => {
+    setWorking(true);
+    const res = await resetUserMfa(u.id);
+    setWorking(false);
+    if (res.success) { showMessage(`Two-step sign-in was reset for ${u.first_name}. They will set it up again at their next sign-in.`); load(); }
+    else showMessage(res.message || "Could not reset two-step sign-in.", "error");
   };
   const handleClose = () => setSnackbar((prev) => ({ ...prev, open: false }));
 
@@ -174,6 +181,7 @@ const Users = ({ role, user }) => {
                 <TableCell data-label="Role">
                   {ROLE_LABELS[u.role] || u.role}
                   {u.is_authorised_staff && <div className="cell-sub">Authorised staff</div>}
+                  {STAFF_ROLES.includes(u.role) && <div className="cell-sub">Two-step: {u.mfa_enabled ? "on" : "off"}</div>}
                 </TableCell>
                 <TableCell data-label="Status">
                   <Badge tone={TONE_BY_STATUS[u.status] || "neutral"} label={STATUS_TEXT[u.status] || u.status} />
@@ -186,6 +194,9 @@ const Users = ({ role, user }) => {
                       <Btn kind="outline" disabled={working} onClick={() => toggleAuthorised(u)}>
                         {u.is_authorised_staff ? "Remove authorised" : "Make authorised"}
                       </Btn>
+                    )}
+                    {u.mfa_enabled && !isSelf && (
+                      <Btn kind="outline" disabled={working} onClick={() => resetMfa(u)}>Reset two-step</Btn>
                     )}
                     {["pending_approval", "unverified", "rejected"].includes(u.status) ? (
                       <Btn component={Link} to="/coms/agents">

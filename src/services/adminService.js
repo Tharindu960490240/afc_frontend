@@ -21,6 +21,8 @@ export const revokeInvitation = (id) =>
 export const listUsers = (params) =>
   apiRequest(`${API_ENDPOINTS.USERS.BASE}${toQuery(params)}`);
 
+export const resetUserMfa = (id) => apiRequest(API_ENDPOINTS.USERS.RESET_MFA(id), { method: "POST" });
+
 export const setUserAuthorised = (id, authorised) =>
   apiRequest(API_ENDPOINTS.USERS.AUTHORISED(id), { method: "PATCH", body: { authorised } });
 

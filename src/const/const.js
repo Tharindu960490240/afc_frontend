@@ -24,6 +24,26 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: `${API_BASE_URL}/auth/reset-password`,
     REGISTER_AGENT: `${API_BASE_URL}/auth/register-agent`,
     VERIFY_AGENT: `${API_BASE_URL}/auth/verify-agent`,
+    CONFIG: `${API_BASE_URL}/auth/config`,
+    MFA_VERIFY: `${API_BASE_URL}/auth/mfa/verify`,
+    MFA_SETUP_START: `${API_BASE_URL}/auth/mfa/setup/start`,
+    MFA_SETUP_FINISH: `${API_BASE_URL}/auth/mfa/setup/finish`,
+    MICROSOFT_START: `${API_BASE_URL}/auth/microsoft/start`,
+    MICROSOFT_CALLBACK: `${API_BASE_URL}/auth/microsoft/callback`,
+    MY_MFA: `${API_BASE_URL}/auth/me/mfa`,
+    MY_MFA_START: `${API_BASE_URL}/auth/me/mfa/start`,
+    MY_MFA_CONFIRM: `${API_BASE_URL}/auth/me/mfa/confirm`,
+    MY_MFA_DISABLE: `${API_BASE_URL}/auth/me/mfa/disable`,
+    MY_MFA_RECOVERY: `${API_BASE_URL}/auth/me/mfa/recovery`,
+  },
+
+  REPORTS: {
+    COMPLIANCE: `${API_BASE_URL}/reports/compliance`,
+    PIPELINE: `${API_BASE_URL}/reports/pipeline`,
+    RENEWALS: `${API_BASE_URL}/reports/renewals`,
+    DIGEST: `${API_BASE_URL}/reports/digest`,
+    DIGEST_SEND: `${API_BASE_URL}/reports/digest/send`,
+    SECURITY: `${API_BASE_URL}/reports/security`,
   },
 
   INVITATIONS: {
@@ -183,6 +203,7 @@ export const API_ENDPOINTS = {
     BASE: `${API_BASE_URL}/users`,
     EXPORT: `${API_BASE_URL}/users/export`,
     UPDATE_STATUS: (id) => `${API_BASE_URL}/users/${id}/status`,
+    RESET_MFA: (id) => `${API_BASE_URL}/users/${id}/reset-mfa`,
     AUTHORISED: (id) => `${API_BASE_URL}/users/${id}/authorised`,
   },
 };

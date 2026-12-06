@@ -21,6 +21,8 @@ import {
   MenuBook,
   Tune,
   PersonAdd,
+  Assessment,
+  Security as SecurityIcon,
 } from "@mui/icons-material";
 
 // ===============================
@@ -49,6 +51,8 @@ const usersItem = item(ManageAccounts, "Users", "See everyone with an account an
 const invitationsItem = item(MailOutline, "Invitations", "Send sign-up links to agents, teachers and students.", "/admin/invitations");
 const auditItem = item(FactCheck, "Audit log", "See who changed what, and when.", "/coms/audit");
 const settingsItem = item(Settings, "Settings", "Reference questions, documents, deadlines, onboarding tasks and certificate details.", "/admin/settings");
+const reportsItem = item(Assessment, "Reports", "Compliance dashboard, agent pipeline, renewals and the weekly email.", "/admin/reports");
+const securityItem = item(SecurityIcon, "Security", "Two-step sign-in, Microsoft sign-in and upload scanning.", "/admin/security");
 const profileItem = item(Person, "My profile", "See and update your details and change your password.", "/account/profile");
 
 // Put a heading above the first item of each section.
@@ -73,9 +77,9 @@ export const NAV_ITEMS = {
     ...sections(
       [G.agents, registerItem, agreementsItem, inductionItem, broadcastItem],
       [G.students, applicationsItem, reportItem, coursesItem, appSettingsItem],
-      [G.work, tasksItem],
+      [G.work, tasksItem, reportsItem],
       [G.people, usersItem, invitationsItem, auditItem],
-      [G.setup, holidaysItem, settingsItem],
+      [G.setup, holidaysItem, settingsItem, securityItem],
       [G.account, profileItem],
     ),
   ],
