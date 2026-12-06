@@ -8,7 +8,7 @@ import CustomSnackbar from "../CustomSnackbar";
 import { ExportButton, formatDate } from "./shared";
 import { complianceReport, downloadReport, getDigest, pipelineReport, renewalsReport, sendDigestNow, setDigestEnabled } from "../../../services/reportService";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, CheckField, DataTable, Field, Notice, Panel, TabBar, TableCell, TableRow } from "../../ui";
+import { Badge, Btn, CheckField, DataTable, Field, Notice, TabbedPanel, TableCell, TableRow } from "../../ui";
 
 const TABS = [
   { value: "compliance", label: "Compliance" },
@@ -21,14 +21,14 @@ const SEVERITY_TONE = { red: "danger", amber: "warning", info: "info", ok: "succ
 const SEVERITY_TEXT = { red: "Overdue", amber: "Watch", info: "For information", ok: "All good" };
 
 const Card = ({ label, value, hint, tone }) => (
-  <div style={{ padding: "12px 16px", border: "1px solid var(--border-color)", borderRadius: 8, background: "var(--card-color)" }}>
+  <div className="summary-card" style={{ padding: "12px 16px", border: "1px solid var(--border-color)", borderRadius: 8, background: "var(--card-color)" }}>
     <div style={{ fontSize: 12, opacity: 0.75 }}>{label}</div>
     <div style={{ fontSize: 26, fontWeight: 700, color: tone === "danger" ? "var(--error-color, #c62828)" : undefined }}>{value}</div>
     {hint && <div style={{ fontSize: 12, opacity: 0.7 }}>{hint}</div>}
   </div>
 );
 const Cards = ({ children }) => (
-  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, marginBottom: 20 }}>{children}</div>
+  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 16 }}>{children}</div>
 );
 const pct = (v) => (v === null || v === undefined ? "-" : `${v}%`);
 
@@ -40,47 +40,47 @@ const Compliance = ({ data }) => (
       <Card label="Staff with two-step sign-in" value={`${data.security.staff_with_mfa} of ${data.security.staff_total}`} />
       <Card label="Files scanned" value={`${data.security.files_scanned} of ${data.security.files_total}`} hint={data.security.files_unscanned ? `${data.security.files_unscanned} uploaded before scanning began` : undefined} />
     </Cards>
-    {data.checks.map((k) => (
-      <Panel key={k.key} style={{ marginBottom: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <div>
-            <h3 style={{ margin: 0 }}>{k.label}</h3>
+    <DataTable label="Compliance checks" head={["Check", "What needs attention", "Count", "Status"]} isEmpty={!data.checks.length} emptyText="No checks.">
+      {data.checks.map((k) => (
+        <TableRow key={k.key}>
+          <TableCell data-label="Check">
+            <div className="cell-main">{k.label}</div>
             <div className="cell-sub">{k.group}</div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <strong style={{ fontSize: 22 }}>{k.count}</strong>
-            <Badge tone={k.count === 0 ? "success" : SEVERITY_TONE[k.severity] || "neutral"} label={k.count === 0 ? "All good" : SEVERITY_TEXT[k.severity] || k.severity} />
-          </div>
-        </div>
-        {k.count > 0 && k.items.length > 0 && (
-          <ul style={{ margin: "12px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
-            {k.items.map((i) => (
-              <li key={`${k.key}-${i.id}`}>
-                {i.link ? <Link to={i.link}>{i.name}</Link> : i.name}
-                {i.detail ? <span className="cell-sub"> · {i.detail}</span> : null}
-              </li>
-            ))}
-            {k.count > k.items.length && <li className="cell-sub">and {k.count - k.items.length} more (download the CSV for the full list)</li>}
-          </ul>
-        )}
-      </Panel>
-    ))}
+          </TableCell>
+          <TableCell data-label="What needs attention">
+            {k.count === 0 ? "-" : (
+              <>
+                {k.items.map((i) => (
+                  <div key={`${k.key}-${i.id}`} className="cell-sub" style={{ marginBottom: 4 }}>
+                    {i.link ? <Link className="admin-link" to={i.link}>{i.name}</Link> : i.name}
+                    {i.detail ? ` · ${i.detail}` : ""}
+                  </div>
+                ))}
+                {k.count > k.items.length && <div className="cell-sub">and {k.count - k.items.length} more (see the CSV)</div>}
+              </>
+            )}
+          </TableCell>
+          <TableCell data-label="Count"><span className="cell-main">{k.count}</span></TableCell>
+          <TableCell data-label="Status"><Badge tone={k.count === 0 ? "success" : SEVERITY_TONE[k.severity] || "neutral"} label={k.count === 0 ? "All good" : SEVERITY_TEXT[k.severity] || k.severity} /></TableCell>
+        </TableRow>
+      ))}
+    </DataTable>
   </>
 );
 
 const Breakdown = ({ title, rows, head }) => (
-  <Panel style={{ marginBottom: 14 }}>
-    <h3 style={{ marginTop: 0 }}>{title}</h3>
+  <div style={{ marginTop: 20 }}>
+    <h3 style={{ margin: "0 0 10px" }}>{title}</h3>
     <DataTable label={title} head={[head, "Applied", "Now active"]} isEmpty={!rows.length} emptyText="Nothing in this period.">
       {rows.map((r) => (
         <TableRow key={r.label}>
-          <TableCell data-label={head}>{r.label}</TableCell>
+          <TableCell data-label={head}><span className="cell-main">{r.label}</span></TableCell>
           <TableCell data-label="Applied">{r.applied}</TableCell>
           <TableCell data-label="Now active">{r.active}</TableCell>
         </TableRow>
       ))}
     </DataTable>
-  </Panel>
+  </div>
 );
 
 const Pipeline = ({ data, range, setRange }) => {
@@ -88,7 +88,7 @@ const Pipeline = ({ data, range, setRange }) => {
   const l = data.leads || {};
   return (
     <>
-      <div className="field-grid" style={{ maxWidth: 520, marginBottom: 20 }}>
+      <div className="field-grid" style={{ maxWidth: 520, marginBottom: 12 }}>
         <Field label="From" type="date" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
         <Field label="To" type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
       </div>
@@ -123,7 +123,7 @@ const Renewals = ({ data }) => (
     <DataTable label="Renewals" head={["Agent", "Country", "Risk", "Expires", "Days left", "Renewal task"]} isEmpty={!data.rows.length} emptyText="No agreements to renew.">
       {data.rows.map((r) => (
         <TableRow key={r.agreement_id}>
-          <TableCell data-label="Agent"><Link to={`/coms/agents/${r.agent_id}`}>{r.legal_name}</Link></TableCell>
+          <TableCell data-label="Agent"><Link className="admin-link" to={`/coms/agents/${r.agent_id}`}><span className="cell-main">{r.legal_name}</span></Link></TableCell>
           <TableCell data-label="Country">{r.country || "-"}</TableCell>
           <TableCell data-label="Risk">{r.risk_rating || "-"}</TableCell>
           <TableCell data-label="Expires">{formatDate(r.expires_on)}</TableCell>
@@ -151,7 +151,7 @@ const Digest = ({ data, reload, showMessage, setBusy }) => {
     else showMessage(res.message || "Could not send the email.", "error");
   };
   return (
-    <Panel>
+    <div>
       <p className="admin-hint">Every Monday at 7:00am (Melbourne time) the administrators get a short email summarising what is overdue and what needs attention.</p>
       <div style={{ margin: "14px 0" }}>
         <CheckField label="Send the weekly email" checked={!!data.settings?.enabled} onChange={toggle} />
@@ -167,7 +167,7 @@ const Digest = ({ data, reload, showMessage, setBusy }) => {
       <div className="action-row" style={{ marginTop: 16 }}>
         <Btn kind="primary" size="medium" onClick={send}>Send it now</Btn>
       </div>
-    </Panel>
+    </div>
   );
 };
 
@@ -201,19 +201,16 @@ const Reports = ({ role }) => {
         <h1>Reports</h1>
         <p>What is overdue, how the agent pipeline is going, and which agreements are coming up for renewal.</p>
       </div>
-      <div className="admin-toolbar">
-        <TabBar label="Report" value={tab} onChange={setTab} tabs={TABS} />
-        {tab !== "digest" && (
-          <div className="action-row" style={{ marginTop: 0 }}>
-            <ExportButton run={() => downloadReport(tab, range)} onError={(m) => showMessage(m, "error")} />
-          </div>
-        )}
-      </div>
-      {!d ? null : tab === "compliance" ? <Compliance data={d} />
-        : tab === "pipeline" ? <Pipeline data={d} range={range} setRange={setRange} />
-        : tab === "renewals" ? <Renewals data={d} />
-        : <Digest data={d} reload={load} showMessage={showMessage} setBusy={setBusy} />}
-      {!d && !loading && <Notice severity="warning">This report could not be loaded.</Notice>}
+      <TabbedPanel
+        label="Report" value={tab} onChange={setTab} tabs={TABS}
+        actions={tab !== "digest" ? <ExportButton run={() => downloadReport(tab, range)} onError={(m) => showMessage(m, "error")} /> : null}
+      >
+        {!d ? null : tab === "compliance" ? <Compliance data={d} />
+          : tab === "pipeline" ? <Pipeline data={d} range={range} setRange={setRange} />
+          : tab === "renewals" ? <Renewals data={d} />
+          : <Digest data={d} reload={load} showMessage={showMessage} setBusy={setBusy} />}
+        {!d && !loading && <Notice severity="warning">This report could not be loaded.</Notice>}
+      </TabbedPanel>
       <CustomSnackbar {...snackbar} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
       <LoadingSpinner open={loading || busy} />
     </div>
