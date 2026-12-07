@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import LoadingSpinner from "../LoadingSpinner";
 import { Description } from "@mui/icons-material";
 
 import { FormDialog, formatDate } from "../admin/shared";
@@ -76,7 +77,7 @@ const DocumentsPanel = ({ agent, onChanged, showMessage }) => {
     if (!res.success) showMessage(res.message || "Could not create the PDF.", "error");
   };
 
-  if (!data) return <Panel><div className="admin-empty">Loading documents...</div></Panel>;
+  if (!data) return <LoadingSpinner />;
   const kinds = data.kinds;
   const rows = [
     ...data.required.map((r) => ({ kind: r.kind, doc: data.documents.filter((d) => d.kind === r.kind).pop() })),

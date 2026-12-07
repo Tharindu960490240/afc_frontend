@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 
 import { formatDate } from "../admin/shared";
 import { FilePick } from "../staff/DueDiligencePanel";
+import LoadingSpinner from "../LoadingSpinner";
 import { DOC_STATUS } from "../staff/DocumentsPanel";
 import { MAX_FILE_MB, downloadMyDocument, fileToPayload, getMyDocuments, removeMyDocument, uploadMyDocument } from "../../../services/comsService";
 import { Badge, Btn, Field, Notice, Panel } from "../../ui";
@@ -42,7 +43,7 @@ const MyDocuments = () => {
   };
   const download = async (d) => { await downloadMyDocument(d.id, d.filing_name); };
 
-  if (!data) return null;
+  if (!data) return <LoadingSpinner />;
   const kinds = data.kinds;
   const required = data.required;
   const docs = data.documents;

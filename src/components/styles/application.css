@@ -67,7 +67,7 @@
 
 @media (max-width: 700px) {
   .signup-container.app-wide { padding: 18px 14px; margin: 12px auto; }
-  .app-steps { display: none; }
+  .app-steps.MuiStepper-root { display: none !important; }
   .app-step-mobile { display: block; }
   .app-grid.two { grid-template-columns: 1fr; }
   .app-row { flex-direction: column; gap: 0; }

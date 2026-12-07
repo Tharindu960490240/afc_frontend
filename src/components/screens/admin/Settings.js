@@ -10,7 +10,7 @@ import { ROLE_LABELS } from "../../../const/roles";
 import {
   getSettings, removeSignature, saveCollege, saveDocumentTypes, saveOnboardingTasks, saveQuestions, saveSignature, saveTimers,
 } from "../../../services/settingsService";
-import { Btn, CheckField, Field, Notice, Panel, TabbedPanel } from "../../ui";
+import { Btn, CheckField, Field, FileDrop, Notice, Panel, TabbedPanel } from "../../ui";
 
 const TABS = [
   { value: "questions", label: "Reference questions" },
@@ -194,12 +194,8 @@ const College = ({ data, save, busy, errors, showMessage }) => {
   const [v, setV] = useState(() => toForm(data.college));
   useEffect(() => { setV(toForm(data.college)); }, [data.college]);
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
-  const pick = (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
+  const pick = (file) => {
     if (!file) return;
-    if (file.type !== "image/png") return showMessage("Choose a PNG image (a signature on a transparent background looks best).", "error");
-    if (file.size > 140 * 1024) return showMessage("The image is too large. Keep it under 140 KB.", "error");
     const reader = new FileReader();
     reader.onload = () => save(saveSignature(String(reader.result)), "Signature saved.");
     reader.readAsDataURL(file);
@@ -235,10 +231,9 @@ const College = ({ data, save, busy, errors, showMessage }) => {
           background, under 140 KB.
         </p>
         <div className="record-head">
-          <Btn component="label" disabled={busy}>
-            Upload a signature (PNG)
-            <input hidden type="file" accept="image/png" onChange={pick} />
-          </Btn>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <FileDrop id="c-sig" label="Signature image" file={null} onChange={pick} accept=".png" maxMb={0.137} disabled={busy} prompt="Drag a PNG here or click to choose one" hint="PNG with a transparent background, under 140 KB" />
+          </div>
           {data.has_custom_signature && <Btn disabled={busy} onClick={() => save(removeSignature(), "Back to the standard signature.")}>Use the standard signature</Btn>}
         </div>
       </Panel>

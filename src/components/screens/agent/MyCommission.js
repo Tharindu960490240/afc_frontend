@@ -6,7 +6,8 @@ import "../../styles/adminPages.css";
 import { FormDialog, formatDate } from "../admin/shared";
 import { eligibleStudents, myInvoices, sendInvoice } from "../../../services/phase78Service";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, DataTable, Field, Notice, Panel, TableCell, TableRow, TabBar } from "../../ui";
+import { ListTable } from "../admin/ListKit";
+import { Badge, Btn, Field, Notice, TabbedPanel, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 import { CheckList, INVOICE_LABEL, INVOICE_TONE, money, todayIso } from "../phase78Shared";
@@ -66,20 +67,18 @@ const MyCommission = ({ role }) => {
         </Notice>
       ))}
       {elig === null || mine === null ? <LoadingSpinner /> : (
-        <>
-          <Panel className="record-tabs">
-            <TabBar label="Commission sections" value={tab} onChange={setTab} tabs={[{ value: "claim", label: "Ready to claim" }, { value: "invoices", label: "My invoices" }]} />
-          </Panel>
+        <TabbedPanel label="Commission sections" value={tab} onChange={setTab} tabs={[{ value: "claim", label: `Ready to claim (${students.length})` }, { value: "invoices", label: `My invoices (${invoices.length})` }]}>
           {tab === "claim" && (
-            <Panel>
-              <Notice severity="info" style={{ marginBottom: 16 }}>
+            <>
+              <Notice severity="info" style={{ margin: "16px 0" }}>
                 Your rates: {elig.rate_vet}% for VET courses and {elig.rate_elicos}% for ELICOS, on the tuition AFC has received less any refunds.
                 You can send an invoice once the student has completed 4 weeks of satisfactory attendance and the CoE has been issued. AFC pays within 42 days of your invoice.
                 {elig.invoice_note ? ` ${elig.invoice_note}` : ""}
               </Notice>
               {elig.error && <Notice severity="warning">{elig.error}</Notice>}
-              <DataTable label="Students ready to claim" head={["Student", "Course", "Starts", "Checks", ""]} isEmpty={students.length === 0} emptyText="No students are waiting for a commission claim.">
-                {students.map((s) => (
+              <ListTable bare label="Students ready to claim" head={["Student", "Course", "Starts", "Checks", ""]} rows={students} emptyText="No students are waiting for a commission claim."
+                search={(s) => `${s.student_name} ${s.coe_number || ""} ${s.course}`} searchPlaceholder="Student, CoE number or course" pageSize={5}
+                renderRow={(s) => (
                   <TableRow key={s.application_id}>
                     <TableCell><strong>{s.student_name}</strong><div className="cell-sub">{s.coe_number}</div></TableCell>
                     <TableCell>{s.course}<div className="cell-sub">{s.course_type}</div></TableCell>
@@ -87,27 +86,29 @@ const MyCommission = ({ role }) => {
                     <TableCell style={{ minWidth: 280 }}><CheckList checks={s.checks} /></TableCell>
                     <TableCell><Btn kind="primary" disabled={!s.can_submit} onClick={() => open(s)}>Send invoice</Btn></TableCell>
                   </TableRow>
-                ))}
-              </DataTable>
-            </Panel>
+                )} />
+            </>
           )}
           {tab === "invoices" && (
-            <Panel>
-              {mine.error && <Notice severity="warning">{mine.error}</Notice>}
-              <DataTable label="My invoices" head={["Invoice", "Student", "Amount", "Status", "Payment due"]} isEmpty={invoices.length === 0} emptyText="You have not sent an invoice yet.">
-                {invoices.map((i) => (
-                  <TableRow key={i.id}>
-                    <TableCell><strong>{i.invoice_number}</strong><div className="cell-sub">{formatDate(i.invoice_date)}</div></TableCell>
-                    <TableCell>{i.student_name}</TableCell>
-                    <TableCell>{i.status === "submitted" ? `Claimed on ${money(i.tuition_claimed)}` : money(i.total_amount)}{Number(i.bonus_amount) > 0 && <div className="cell-sub">Includes bonus {money(i.bonus_amount)}</div>}</TableCell>
-                    <TableCell><Badge tone={INVOICE_TONE[i.status]} label={INVOICE_LABEL[i.status] || i.status} />{i.status === "rejected" && <div className="cell-sub">{i.rejection_reason}</div>}</TableCell>
-                    <TableCell>{i.status === "paid" ? `Paid ${formatDate(i.paid_on)}` : i.status === "rejected" ? "-" : formatDate(i.due_on)}</TableCell>
-                  </TableRow>
-                ))}
-              </DataTable>
-            </Panel>
+            <>
+              {mine.error && <Notice severity="warning" style={{ marginTop: 16 }}>{mine.error}</Notice>}
+              <div style={{ marginTop: 16 }}>
+                <ListTable bare label="My invoices" head={["Invoice", "Student", "Amount", "Status", "Payment due"]} rows={invoices} emptyText="You have not sent an invoice yet."
+                  search={(i) => `${i.invoice_number} ${i.student_name}`} searchPlaceholder="Invoice number or student"
+                  filters={[{ key: "status", label: "Status", anyLabel: "Any status", options: Object.entries(INVOICE_LABEL).map(([value, label]) => ({ value, label })), match: (i, v) => i.status === v }]}
+                  renderRow={(i) => (
+                    <TableRow key={i.id}>
+                      <TableCell><strong>{i.invoice_number}</strong><div className="cell-sub">{formatDate(i.invoice_date)}</div></TableCell>
+                      <TableCell>{i.student_name}</TableCell>
+                      <TableCell>{i.status === "submitted" ? `Claimed on ${money(i.tuition_claimed)}` : money(i.total_amount)}{Number(i.bonus_amount) > 0 && <div className="cell-sub">Includes bonus {money(i.bonus_amount)}</div>}</TableCell>
+                      <TableCell><Badge tone={INVOICE_TONE[i.status]} label={INVOICE_LABEL[i.status] || i.status} />{i.status === "rejected" && <div className="cell-sub">{i.rejection_reason}</div>}</TableCell>
+                      <TableCell>{i.status === "paid" ? `Paid ${formatDate(i.paid_on)}` : i.status === "rejected" ? "-" : formatDate(i.due_on)}</TableCell>
+                    </TableRow>
+                  )} />
+              </div>
+            </>
           )}
-        </>
+        </TabbedPanel>
       )}
       <FormDialog open={!!dialog} title="Send commission invoice" submitLabel={busy ? "Sending..." : "Send invoice"} onSubmit={submit} onCancel={() => setDialog(null)}
         intro={dialog ? `Student: ${dialog.student_name} (${dialog.course}). AFC checks the amount against the tuition it has received.` : ""}>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import LoadingSpinner from "../LoadingSpinner";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -7,7 +8,7 @@ import { CheckCircle, ErrorOutline, RadioButtonUnchecked } from "@mui/icons-mate
 
 import { FormDialog, formatDate, formatDateTime } from "../admin/shared";
 import { SlaChip } from "./comsShared";
-import { Badge, Btn, CheckField, Field, Notice, Panel } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, FileDrop } from "../../ui";
 import {
   MAX_FILE_MB,
   addReferee,
@@ -46,15 +47,9 @@ const CHECK_STATUS = {
 };
 const FILE_TYPES = ".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.eml,.msg";
 
-// a file picker that says what is allowed
+// a drag-and-drop file box that says what is allowed
 export const FilePick = ({ id, label, file, error, onChange }) => (
-  <div className="dd-file">
-    <label htmlFor={id}>{label}</label>
-    <input id={id} type="file" accept={FILE_TYPES} onChange={(e) => onChange(e.target.files?.[0] || null)} />
-    <small className={error ? "is-error" : ""}>
-      {error || (file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : `PDF, JPG, PNG, DOCX, XLSX, EML or MSG, up to ${MAX_FILE_MB} MB`)}
-    </small>
-  </div>
+  <FileDrop id={id} label={label} file={file} error={error} onChange={onChange} accept={FILE_TYPES} maxMb={MAX_FILE_MB} hint={`PDF, JPG, PNG, DOCX, XLSX, EML or MSG, up to ${MAX_FILE_MB} MB`} />
 );
 
 const toBool = (v) => (v === "yes" ? true : v === "no" ? false : undefined);
@@ -123,7 +118,7 @@ const DueDiligencePanel = ({ agent, onChanged, showMessage }) => {
     return res;
   };
 
-  if (!dd) return <Panel><div className="admin-empty">Loading due diligence...</div></Panel>;
+  if (!dd) return <LoadingSpinner />;
   const decl = dd.declarations || {};
 
   const canRecord = dd.permissions.record && ["applied", "due_diligence"].includes(agent.status);

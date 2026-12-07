@@ -74,7 +74,7 @@ export const CommunicationsPanel = ({ agent, showMessage }) => {
         Log every call, email and meeting with this agent. Emails sent to or from the agent's address are added automatically. The agent can read these entries but not change them. The agent sees every entry, so write notes as you would say them to the agent.
         Everything here is kept for 7 years and cannot be deleted.
       </p>
-      {p.data === null ? null : list.length === 0 ? (
+      {p.data === null ? <LoadingSpinner /> : list.length === 0 ? (
         <div className="admin-empty">Nothing logged yet.</div>
       ) : (
         <ListTable bare label="Communications" head={["When", "Type", "Staff", "Summary", ""]} rows={list} searchAlways={false} pageSize={10}
@@ -131,7 +131,7 @@ export const LeadsTrainingPanel = ({ agent, role, showMessage }) => {
       <Panel>
         <h2>Student leads</h2>
         <p className="app-hint" style={{ margin: "8px 0 16px" }}>Logged by the agent in their portal. You can read these but not change them.</p>
-        {leads === null ? null : leads.length === 0 ? <div className="admin-empty">The agent has not logged any leads.</div> : (
+        {leads === null ? <LoadingSpinner /> : leads.length === 0 ? <div className="admin-empty">The agent has not logged any leads.</div> : (
           <DataTable label="CrmPanels" head={["Student", "Country", "Course", "Contact date", "Outcome"]}>
                 {leads.map((l) => (
                   <TableRow key={l.id}>
@@ -151,7 +151,7 @@ export const LeadsTrainingPanel = ({ agent, role, showMessage }) => {
           {canTrain && <Btn kind="primary" onClick={() => p.open("training", { kind: "refresher", held_on: today() })}>Record training</Btn>}
         </div>
         <p className="app-hint" style={{ margin: "8px 0 16px" }}>The induction is listed here automatically. Add any refresher or product training you give the agent.</p>
-        {p.data === null ? null : training.length === 0 ? <div className="admin-empty">No training recorded yet.</div> : (
+        {p.data === null ? <LoadingSpinner /> : training.length === 0 ? <div className="admin-empty">No training recorded yet.</div> : (
           <DataTable label="CrmPanels" head={["Date", "Training", "Given by", "Notes"]}>
                 {training.map((t, i) => (
                   <TableRow key={t.id || `s${i}`}>

@@ -1039,3 +1039,42 @@
 
 .dashboard-section { margin-bottom: 8px; }
 .dashboard-section-title { margin: 22px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--muted-color); }
+
+/* ===== Layout safety: long words and addresses never push a page wider than the screen ===== */
+.admin-page p, .admin-page li, .admin-page h1, .admin-page h2, .admin-page h3, .app-card, .admin-panel { overflow-wrap: anywhere; }
+.admin-page, .admin-panel { min-width: 0; }
+
+/* the pager wraps and centres instead of squeezing on a phone */
+.admin-pager { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .admin-pager { justify-content: center; text-align: center; }
+  .admin-pager .MuiPagination-ul { justify-content: center; }
+}
+
+/* a long row of buttons wraps instead of overflowing */
+.action-row, .cell-actions { flex-wrap: wrap; }
+.dialog-form .MuiTextField-root { max-width: 100%; }
+
+/* ===== File chooser with drag and drop ===== */
+.file-drop-wrap { display: grid; gap: 6px; }
+.file-drop-label { font-weight: 600; font-size: 14px; }
+.file-drop {
+  border: 2px dashed var(--border-color); border-radius: 12px; background: var(--card-muted-bg, rgba(127,127,127,.05));
+  padding: 18px 16px; cursor: pointer; transition: border-color .15s, background .15s; outline: none;
+}
+.file-drop:hover, .file-drop:focus-visible { border-color: var(--link-color); }
+.file-drop.is-over { border-color: var(--link-color); background: rgba(40, 44, 125, 0.08); }
+.file-drop.has-file { border-style: solid; background: var(--card-color); cursor: default; }
+.file-drop.has-error { border-color: var(--brand-red, #c4161b); }
+.file-drop.is-disabled { opacity: .6; cursor: not-allowed; }
+.file-drop-empty, .file-drop-chosen { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.file-drop-empty > svg { font-size: 34px; color: var(--link-color); flex: none; }
+.file-drop-empty span, .file-drop-name { display: grid; gap: 2px; min-width: 0; font-size: 14px; }
+.file-drop small { color: var(--muted-color); font-size: 12.5px; }
+.file-drop-chosen > svg { color: var(--link-color); flex: none; }
+.file-drop-name { flex: 1; }
+.file-drop-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-drop-clear { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--muted-color); cursor: pointer; }
+.file-drop-clear:hover { background: var(--side-nav-hover-bg); color: var(--text-color); }
+.file-drop-error { color: var(--brand-red, #c4161b); font-size: 12.5px; }
+.file-drop-clear { margin-left: auto; }

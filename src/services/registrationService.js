@@ -1,3 +1,4 @@
+import { busyFetch } from "../utils/busy";
 // ===============================
 // Agents registering themselves from the college website
 //
@@ -11,7 +12,7 @@ import { API_ENDPOINTS } from "../const/const";
 
 const publicPost = async (url, body) => {
   try {
-    const res = await fetch(url, {
+    const res = await busyFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

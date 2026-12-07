@@ -1,3 +1,4 @@
+import { trackPromise } from "../../../utils/busy";
 import React, { useEffect, useRef, useState } from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -349,7 +350,7 @@ export const FormDialog = ({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit();
+        trackPromise(onSubmit());
       }}
     >
       <DialogTitle>{title}</DialogTitle>

@@ -1,3 +1,4 @@
+import { busyFetch } from "../utils/busy";
 // ===============================
 // Auth API (talks to the AFC backend)
 //
@@ -10,7 +11,7 @@ import { API_ENDPOINTS } from "../const/const";
 
 const request = async (url, { method = "GET", body, token } = {}) => {
   try {
-    const res = await fetch(url, {
+    const res = await busyFetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",

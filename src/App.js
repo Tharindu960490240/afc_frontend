@@ -61,6 +61,7 @@ import TaskBoard from "./components/screens/staff/TaskBoard";
 import ReferenceForm from "./components/screens/ReferenceForm";
 
 import LoadingSpinner from "./components/screens/LoadingSpinner";
+import GlobalBusy from "./components/screens/GlobalBusy";
 import { AppTheme } from "./components/ui";
 
 import { get_token, getProfile } from "./services/authService";
@@ -220,6 +221,7 @@ const App = () => {
 
   return (
     <AppTheme>
+    <GlobalBusy />
     <Router>
       <TopHeader onSignOut={handleSignOut} isSignedIn={isSignedIn} />
 

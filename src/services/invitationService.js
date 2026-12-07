@@ -1,3 +1,4 @@
+import { busyFetch } from "../utils/busy";
 // ===============================
 // Invitation API (public sign-up side)
 //
@@ -14,7 +15,7 @@ import { API_ENDPOINTS } from "../const/const";
 
 const request = async (url, options = {}) => {
   try {
-    const res = await fetch(url, {
+    const res = await busyFetch(url, {
       headers: { "Content-Type": "application/json" },
       ...options,
     });

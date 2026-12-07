@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FormDialog, formatDate } from "../admin/shared";
-import { Badge, Btn, Field } from "../../ui";
+import { Badge, Btn, Field, FileDrop } from "../../ui";
 import { MAX_FILE_MB, completeTask, fileToPayload } from "../../../services/comsService";
 
 // "Overdue", "Due today", "Due 12 Nov 2026", "Done 12 Nov 2026"
@@ -69,11 +69,7 @@ export const CompleteTaskDialog = ({ task, open, onClose, onDone, onError }) => 
       onCancel={onClose}
     >
       <Field id="tk-note" label={regulatory ? "What was done (or attach a file)" : "Note (optional)"} multiline error={errors.note} value={note} onChange={(e) => setNote(e.target.value)} inputProps={{ maxLength: 2000 }} />
-      <div className="dd-file">
-        <label htmlFor="tk-file">Evidence file {regulatory ? "" : "(optional)"}</label>
-        <input id="tk-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.eml,.msg" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-        <small className={errors.file ? "is-error" : ""}>{errors.file || (file ? file.name : `PDF, JPG, PNG, DOCX, XLSX, EML or MSG, up to ${MAX_FILE_MB} MB`)}</small>
-      </div>
+      <FileDrop id="tk-file" label={`Evidence file ${regulatory ? "" : "(optional)"}`.trim()} file={file} error={errors.file} onChange={setFile} accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.eml,.msg" maxMb={MAX_FILE_MB} hint={`PDF, JPG, PNG, DOCX, XLSX, EML or MSG, up to ${MAX_FILE_MB} MB`} />
     </FormDialog>
   );
 };

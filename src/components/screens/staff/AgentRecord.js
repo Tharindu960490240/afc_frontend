@@ -153,7 +153,8 @@ const AgentRecord = ({ role, user }) => {
         <Link to="/coms/agents" className="admin-back">
           <ArrowBack fontSize="small" /> Agent register
         </Link>
-        <div className="admin-panel admin-empty">{loading ? "Loading agent..." : "Agent not found."}</div>
+        {!loading && <div className="admin-panel admin-empty">Agent not found.</div>}
+        <LoadingSpinner open={loading} />
         <CustomSnackbar {...snackbar} onClose={handleClose} />
       </div>
     );

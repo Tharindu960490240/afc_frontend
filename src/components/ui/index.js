@@ -13,6 +13,7 @@ import Paper from "@mui/material/Paper";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
+import Pagination from "@mui/material/Pagination";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -20,6 +21,8 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { theme } from "./theme";
+import { trackPromise } from "../../utils/busy";
+export { default as FileDrop } from "./FileDrop";
 export { default as PasswordStrength, passwordScore, PASSWORD_RULES } from "./PasswordStrength";
 
 // ===============================
@@ -44,8 +47,8 @@ const KINDS = {
   ghost: { variant: "text", color: "primary" },
 };
 
-export const Btn = React.forwardRef(({ kind = "outline", size = "small", ...rest }, ref) => (
-  <Button ref={ref} size={size} {...KINDS[kind]} {...rest} />
+export const Btn = React.forwardRef(({ kind = "outline", size = "small", onClick, ...rest }, ref) => (
+  <Button ref={ref} size={size} {...KINDS[kind]} {...rest} onClick={onClick ? (e) => trackPromise(onClick(e)) : undefined} />
 ));
 Btn.displayName = "Btn";
 
@@ -202,21 +205,39 @@ const labelled = (head, children) =>
       return React.cloneElement(cell, props, isActions && !wrapped && inner ? <div className="cell-actions">{inner}</div> : inner);
     }));
   });
-export const DataTable = ({ head, children, isEmpty, emptyText, label = "Table" }) => (
-  <TableContainer className="admin-table-wrap">
-    <Table className="admin-table" aria-label={label}>
-      <TableHead>
-        <TableRow>
-          {head.map((h, i) =>
-            typeof h === "string" ? <TableCell key={i}>{h}</TableCell> : <TableCell key={i} aria-label={h.label} />
-          )}
-        </TableRow>
-      </TableHead>
-      <TableBody>{labelled(head, children)}</TableBody>
-    </Table>
-    {isEmpty && <div className="admin-empty">{emptyText}</div>}
-  </TableContainer>
-);
+// Long lists are paged here automatically (10 rows a page by default), so no screen renders hundreds of rows at once.
+// A list that is already paged by the server hands in at most one page of rows, so no second pager appears.
+export const DataTable = ({ head, children, isEmpty, emptyText, label = "Table", pageSize = 10 }) => {
+  const rows = React.Children.toArray(children);
+  const [page, setPage] = React.useState(1);
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const safe = Math.min(page, pages);
+  React.useEffect(() => { if (page > pages) setPage(pages); }, [page, pages]);
+  const visible = pages > 1 ? rows.slice((safe - 1) * pageSize, safe * pageSize) : rows;
+  return (
+    <>
+      <TableContainer className="admin-table-wrap">
+        <Table className="admin-table" aria-label={label}>
+          <TableHead>
+            <TableRow>
+              {head.map((h, i) =>
+                typeof h === "string" ? <TableCell key={i}>{h}</TableCell> : <TableCell key={i} aria-label={h.label} />
+              )}
+            </TableRow>
+          </TableHead>
+          <TableBody>{labelled(head, visible)}</TableBody>
+        </Table>
+        {isEmpty && <div className="admin-empty">{emptyText}</div>}
+      </TableContainer>
+      {pages > 1 && (
+        <div className="admin-pager">
+          <span>{(safe - 1) * pageSize + 1}-{Math.min(rows.length, safe * pageSize)} of {rows.length}</span>
+          <Pagination count={pages} page={safe} onChange={(e, p) => setPage(p)} color="primary" shape="rounded" size="small" showFirstButton showLastButton />
+        </div>
+      )}
+    </>
+  );
+};
 export { TableRow, TableCell, TableBody, TableHead, Table, TableContainer };
 
 // A compact field for the filter bars above lists (search box or select).

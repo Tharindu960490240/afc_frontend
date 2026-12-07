@@ -10,7 +10,7 @@ import {
   publishPolicy, retireMaterial, updateInductionModule,
 } from "../../../services/comsService";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, Field, Notice, TabbedPanel, TableCell, TableRow, DataTable } from "../../ui";
+import { Badge, Btn, Field, FileDrop, Notice, TabbedPanel, TableCell, TableRow, DataTable } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 
 const CATEGORIES = [
@@ -169,11 +169,7 @@ const InductionContent = ({ role }) => {
         <Field id="mm-desc" label="Description (optional)" multiline value={form.description || ""} onChange={setField("description")} inputProps={{ maxLength: 2000 }} />
         <Field id="mm-cat" label="Type" value={form.category || "brochure"} onChange={setField("category")} options={CATEGORIES} />
         <Field id="mm-ver" label="Version" value={form.version || ""} onChange={setField("version")} inputProps={{ maxLength: 40 }} />
-        <div>
-          <input id="mm-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" onChange={(e) => setForm((f) => ({ ...f, file: e.target.files[0] || null }))} />
-          <div className="app-hint" style={{ margin: "6px 0 0" }}>PDF, image, Word or Excel, up to {MAX_FILE_MB} MB.</div>
-          {errors.file && <div style={{ color: "var(--danger, #c4161b)", fontSize: 13, marginTop: 4 }}>{errors.file}</div>}
-        </div>
+        <FileDrop id="mm-file" label="File" file={form.file || null} error={errors.file} onChange={(f) => setForm((x) => ({ ...x, file: f }))} accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" maxMb={MAX_FILE_MB} hint={`PDF, image, Word or Excel, up to ${MAX_FILE_MB} MB`} />
         {canApprove && (
           <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer" }}>
             <input type="checkbox" checked={!!form.approve} onChange={(e) => setForm((f) => ({ ...f, approve: e.target.checked }))} />

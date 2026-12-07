@@ -6,7 +6,7 @@ import "../../styles/adminPages.css";
 import { formatDateTime } from "../admin/shared";
 import { importStudents, syncLog } from "../../../services/phase78Service";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, DataTable, Notice, Panel, TableCell, TableRow } from "../../ui";
+import { Badge, Btn, DataTable, FileDrop, Notice, Panel, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 
@@ -15,7 +15,6 @@ const COLUMNS = "Agent ID, Student ID, First name, Last name, Course, Campus, Co
 // Staff: load the student list exported from Axcelerate. This stands in for the nightly sync until Axcelerate access is set up.
 const PortfolioImport = ({ role }) => {
   const [csv, setCsv] = useState("");
-  const [fileName, setFileName] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [log, setLog] = useState(null);
@@ -25,20 +24,20 @@ const PortfolioImport = ({ role }) => {
   const loadLog = useCallback(async () => { const res = await syncLog(); setLog(res.success ? res.data : []); }, []);
   useEffect(() => { loadLog(); }, [loadLog]);
 
-  const pick = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    setFileName(file.name);
+  const [file, setFile] = useState(null);
+  const pick = (f) => {
+    setFile(f); setCsv("");
+    if (!f) return;
     const reader = new FileReader();
     reader.onload = () => setCsv(String(reader.result || ""));
-    reader.readAsText(file);
+    reader.readAsText(f);
   };
   const run = async () => {
     if (!csv.trim()) return showMessage("Choose a CSV file first.", "error");
     setBusy(true);
     const res = await importStudents(csv);
     setBusy(false);
-    if (res.success) { setResult(res.data); showMessage("The student list was loaded."); setCsv(""); setFileName(""); loadLog(); }
+    if (res.success) { setResult(res.data); showMessage("The student list was loaded."); setCsv(""); setFile(null); loadLog(); }
     else showMessage(res.message || "Could not load the file.", "error");
   };
 
@@ -53,8 +52,7 @@ const PortfolioImport = ({ role }) => {
         <h2>Load a file</h2>
         <p className="admin-hint">A CSV file with a header row. Columns: {COLUMNS}. Loading the same file again updates the students instead of adding them twice.</p>
         <div style={{ margin: "16px 0" }}>
-          <input type="file" accept=".csv,text/csv" onChange={pick} aria-label="CSV file" />
-          {fileName && <span className="app-hint" style={{ marginLeft: 12 }}>{fileName}</span>}
+          <FileDrop id="csv-file" label="Student list (CSV)" file={file} onChange={pick} accept=".csv" maxMb={2.4} hint="CSV file with a header row, up to 2.4 MB" />
         </div>
         <div className="action-row"><Btn kind="primary" onClick={run} disabled={busy || !csv}>{busy ? "Loading..." : "Load students"}</Btn></div>
         {result && (

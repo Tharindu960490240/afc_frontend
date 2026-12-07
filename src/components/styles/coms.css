@@ -310,3 +310,10 @@
 
 /* multi-line inputs: keep the first line of text clear of the floating label */
 .MuiOutlinedInput-root.MuiInputBase-multiline.MuiInputBase-sizeSmall { padding-top: 14px; padding-bottom: 10px; }
+
+/* ---------- small-screen fixes ---------- */
+.dd-list li { flex-wrap: wrap; }
+.dd-list li > span:first-child { min-width: 0; flex: 1 1 200px !important; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .dd-list li .MuiButton-root { flex: 1 1 auto; }
+}

@@ -13,7 +13,8 @@ import {
   saveBonus, saveCommissionSettings, saveFacts,
 } from "../../../services/phase78Service";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, CheckField, DataTable, Field, Notice, Panel, TabBar, TableCell, TableRow } from "../../ui";
+import { ListTable } from "../admin/ListKit";
+import { Badge, Btn, CheckField, DataTable, Field, Notice, TabbedPanel, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 import { CheckList, INVOICE_LABEL, INVOICE_TONE, money, todayIso } from "../phase78Shared";
@@ -43,11 +44,14 @@ const StaffCommission = ({ role, user }) => {
         <h1>Commission</h1>
         <p>Check each agent invoice against the four eligibility rules, approve it, and record the payment after Accounts has paid it in Xero. The portal never pays anything by itself.</p>
       </div>
-      <Panel className="record-tabs"><TabBar label="Commission sections" value={tab} onChange={setTab} tabs={tabs} /></Panel>
-      {tab === "invoices" && <InvoicesTab role={role} user={user} showMessage={showMessage} />}
-      {tab === "clawbacks" && <ClawbacksTab role={role} showMessage={showMessage} />}
-      {tab === "bonus" && <BonusTab user={user} showMessage={showMessage} />}
-      {tab === "settings" && <RulesTab showMessage={showMessage} />}
+      <TabbedPanel label="Commission sections" value={tab} onChange={setTab} tabs={tabs}>
+        <div style={{ marginTop: 16 }}>
+          {tab === "invoices" && <InvoicesTab role={role} user={user} showMessage={showMessage} />}
+          {tab === "clawbacks" && <ClawbacksTab role={role} showMessage={showMessage} />}
+          {tab === "bonus" && <BonusTab user={user} showMessage={showMessage} />}
+          {tab === "settings" && <RulesTab showMessage={showMessage} />}
+        </div>
+      </TabbedPanel>
       <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((s) => ({ ...s, open: false }))} />
     </div>
   );
@@ -55,42 +59,43 @@ const StaffCommission = ({ role, user }) => {
 
 // ---------------------------------------------------------------- invoices
 const InvoicesTab = ({ role, user, showMessage }) => {
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
   const load = useCallback(async () => {
-    const res = await invoiceQueue({ status, search });
+    const res = await invoiceQueue({});
     setData(res.success ? res.data : { invoices: [], totals: {}, error: res.message });
-  }, [status, search]);
-  useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
+  }, []);
+  useEffect(() => { load(); }, [load]);
   const rows = (data && data.invoices) || [];
   const totals = (data && data.totals) || {};
+  const n = (f) => rows.filter(f).length;
+  if (data === null) return <LoadingSpinner />;
   return (
-    <Panel>
-      <div className="admin-toolbar" style={{ gap: 12, flexWrap: "wrap" }}>
-        <Field label="Search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Agent, student, invoice or CoE number" sx={{ minWidth: 260 }} fullWidth={false} />
-        <Field label="Status" value={status} onChange={(e) => setStatus(e.target.value)} fullWidth={false} sx={{ minWidth: 190 }}
-          options={[{ value: "", label: "Any status" }, ...Object.entries(INVOICE_LABEL).map(([value, label]) => ({ value, label }))]} />
-      </div>
-      <p className="app-hint" style={{ margin: "12px 0" }}>{totals.open || 0} open ({money(totals.open_amount)}). {totals.overdue || 0} past the 42-day due date.</p>
-      {data === null ? <LoadingSpinner /> : (
-        <DataTable label="Commission invoices" head={["Invoice", "Agent", "Student", "Amount", "Status", "Due", ""]} isEmpty={rows.length === 0} emptyText="No invoices match.">
-          {rows.map((i) => (
-            <TableRow key={i.id}>
-              <TableCell><strong>{i.invoice_number}</strong><div className="cell-sub">{formatDate(i.invoice_date)}</div></TableCell>
-              <TableCell>{i.agent_name}</TableCell>
-              <TableCell>{i.student_name}<div className="cell-sub">{i.course_type}</div></TableCell>
-              <TableCell>{i.status === "submitted" ? `Claimed on ${money(i.tuition_claimed)}` : money(i.total_amount)}</TableCell>
-              <TableCell><Badge tone={INVOICE_TONE[i.status]} label={INVOICE_LABEL[i.status] || i.status} />{i.overdue && <div className="cell-sub" style={{ color: "#c4161b" }}>Overdue</div>}</TableCell>
-              <TableCell>{i.status === "paid" ? `Paid ${formatDate(i.paid_on)}` : formatDate(i.due_on)}</TableCell>
-              <TableCell><Btn onClick={() => setDetail(i.id)}>Open</Btn></TableCell>
-            </TableRow>
-          ))}
-        </DataTable>
-      )}
+    <>
+      <p className="app-hint" style={{ margin: "0 0 12px" }}>{totals.open || 0} open ({money(totals.open_amount)}). {totals.overdue || 0} past the 42-day due date.</p>
+      {data.error && <Notice severity="warning" style={{ marginBottom: 12 }}>{data.error}</Notice>}
+      <ListTable bare label="Commission invoices" head={["Invoice", "Agent", "Student", "Amount", "Status", "Due", ""]} rows={rows} emptyText="No invoices yet."
+        tabs={[
+          { value: "open", label: `Open (${n((i) => ["submitted", "approved"].includes(i.status))})`, match: (i) => ["submitted", "approved"].includes(i.status) },
+          { value: "paid", label: `Paid (${n((i) => i.status === "paid")})`, match: (i) => i.status === "paid" },
+          { value: "closed", label: `Rejected or cancelled (${n((i) => ["rejected", "cancelled"].includes(i.status))})`, match: (i) => ["rejected", "cancelled"].includes(i.status) },
+          { value: "all", label: "All" },
+        ]}
+        search={(i) => `${i.invoice_number} ${i.agent_name} ${i.student_name} ${i.coe_number || ""}`} searchPlaceholder="Agent, student, invoice or CoE number"
+        filters={[{ key: "status", label: "Status", anyLabel: "Any status", options: Object.entries(INVOICE_LABEL).map(([value, label]) => ({ value, label })), match: (i, v) => i.status === v }]}
+        renderRow={(i) => (
+          <TableRow key={i.id}>
+            <TableCell><strong>{i.invoice_number}</strong><div className="cell-sub">{formatDate(i.invoice_date)}</div></TableCell>
+            <TableCell>{i.agent_name}</TableCell>
+            <TableCell>{i.student_name}<div className="cell-sub">{i.course_type}</div></TableCell>
+            <TableCell>{i.status === "submitted" ? `Claimed on ${money(i.tuition_claimed)}` : money(i.total_amount)}</TableCell>
+            <TableCell><Badge tone={INVOICE_TONE[i.status]} label={INVOICE_LABEL[i.status] || i.status} />{i.overdue && <div className="cell-sub" style={{ color: "#c4161b" }}>Overdue</div>}</TableCell>
+            <TableCell>{i.status === "paid" ? `Paid ${formatDate(i.paid_on)}` : formatDate(i.due_on)}</TableCell>
+            <TableCell><Btn onClick={() => setDetail(i.id)}>Open</Btn></TableCell>
+          </TableRow>
+        )} />
       {detail && <InvoiceDialog id={detail} role={role} user={user} onClose={() => setDetail(null)} onChanged={load} showMessage={showMessage} />}
-    </Panel>
+    </>
   );
 };
 
@@ -218,10 +223,9 @@ const InvoiceDialog = ({ id, role, user, onClose, onChanged, showMessage }) => {
 
 // ---------------------------------------------------------------- clawbacks
 const ClawbacksTab = ({ role, showMessage }) => {
-  const [status, setStatus] = useState("");
-  const [rows, setRows] = useState(null);
+    const [rows, setRows] = useState(null);
   const [dialog, setDialog] = useState(null); // { kind, row, form }
-  const load = useCallback(async () => { const res = await clawbacks(status); setRows(res.success ? res.data : []); }, [status]);
+  const load = useCallback(async () => { const res = await clawbacks(); setRows(res.success ? res.data : []); }, []);
   useEffect(() => { load(); }, [load]);
   const canAct = ["admin", "accounts", "director", "ceo"].includes(role);
   const canWaive = ["admin", "director", "ceo"].includes(role);
@@ -233,14 +237,19 @@ const ClawbacksTab = ({ role, showMessage }) => {
     if (res.success) { showMessage("Saved."); setDialog(null); load(); } else showMessage(res.message || "Could not save.", "error");
   };
   const set = (k) => (e) => setDialog((d) => ({ ...d, form: { ...d.form, [k]: e.target.value } }));
+  const n = (st) => (rows || []).filter((c) => st.includes(c.status)).length;
   return (
-    <Panel>
+    <>
       <Notice severity="info" style={{ marginBottom: 16 }}>When a student is refunded after commission was paid, the amount is flagged here. Send the demand letter: the agent has 10 business days to repay.</Notice>
-      <Field label="Status" value={status} onChange={(e) => setStatus(e.target.value)} fullWidth={false} sx={{ minWidth: 200, mb: 2 }}
-        options={[{ value: "", label: "Any status" }, ...Object.entries(CLAW_LABEL).map(([value, label]) => ({ value, label }))]} />
       {rows === null ? <LoadingSpinner /> : (
-        <DataTable label="Clawbacks" head={["Agent", "Student and invoice", "Refund", "To repay", "Status", ""]} isEmpty={rows.length === 0} emptyText="No clawbacks.">
-          {rows.map((c) => (
+        <ListTable bare label="Clawbacks" head={["Agent", "Student and invoice", "Refund", "To repay", "Status", ""]} rows={rows} emptyText="No clawbacks."
+          tabs={[
+            { value: "todo", label: `Needs action (${n(["flagged", "demanded"])})`, match: (c) => ["flagged", "demanded"].includes(c.status) },
+            { value: "done", label: `Repaid or waived (${n(["repaid", "waived"])})`, match: (c) => ["repaid", "waived"].includes(c.status) },
+            { value: "all", label: "All" },
+          ]}
+          search={(c) => `${c.agent_name} ${c.student_name} ${c.invoice_number}`} searchPlaceholder="Agent, student or invoice"
+          renderRow={(c) => (
             <TableRow key={c.id}>
               <TableCell>{c.agent_name}</TableCell>
               <TableCell>{c.student_name}<div className="cell-sub">{c.invoice_number}, paid {money(c.total_amount)}</div></TableCell>
@@ -253,8 +262,7 @@ const ClawbacksTab = ({ role, showMessage }) => {
                 {canWaive && ["flagged", "demanded"].includes(c.status) && <Btn kind="ghost" onClick={() => setDialog({ kind: "waive", row: c, form: { reason: "" } })}>Waive</Btn>}
               </TableCell>
             </TableRow>
-          ))}
-        </DataTable>
+          )} />
       )}
       <FormDialog open={!!dialog} title={dialog ? { demand: "Send demand letter", repaid: "Record repayment", waive: "Waive this clawback" }[dialog.kind] : ""} submitLabel="Save" danger={dialog && dialog.kind === "waive"}
         onCancel={() => setDialog(null)} onSubmit={run} intro={dialog && dialog.kind === "demand" ? "The agent is emailed the demand and the repayment date." : ""}>
@@ -268,7 +276,7 @@ const ClawbacksTab = ({ role, showMessage }) => {
         </>}
         {dialog && dialog.kind === "waive" && <Field label="Reason" multiline rows={3} value={dialog.form.reason} onChange={set("reason")} />}
       </FormDialog>
-    </Panel>
+    </>
   );
 };
 
@@ -301,15 +309,17 @@ const BonusTab = ({ user, showMessage }) => {
     if (res.success) { showMessage("Bonus saved and logged."); setEdit(null); load(); } else showMessage(res.message || "Could not save the bonus.", "error");
   };
   return (
-    <Panel>
+    <>
       <Notice severity={authorised ? "info" : "warning"} style={{ marginBottom: 16 }}>
         {authorised
           ? "A bonus is off by default. It is temporary, and applies only to a newly enrolled student on a course of 12 months or longer, once per student. Every change is logged and cannot be edited."
           : "Only AFC Authorised Staff can set or change a bonus. You can see what is set. Ask the CEO or an administrator if you need this permission."}
       </Notice>
       {rows === null ? <LoadingSpinner /> : (
-        <DataTable label="Agent bonuses" head={["Agent", "Bonus", "Dates", ""]} isEmpty={rows.length === 0} emptyText="No current agents.">
-          {rows.map((r) => (
+        <ListTable bare label="Agent bonuses" head={["Agent", "Bonus", "Dates", ""]} rows={rows} emptyText="No current agents."
+          tabs={[{ value: "all", label: `All agents (${rows.length})` }, { value: "on", label: `Bonus on (${rows.filter((r) => r.enabled).length})`, match: (r) => r.enabled }]}
+          search={(r) => r.legal_name} searchPlaceholder="Agent name"
+          renderRow={(r) => (
             <TableRow key={r.agent_id}>
               <TableCell><strong>{r.legal_name}</strong></TableCell>
               <TableCell>{r.enabled ? <><Badge tone="success" label="On" /> {r.bonus_type === "percentage" ? `${Number(r.bonus_value)}%` : money(r.bonus_value)}</> : <Badge tone="neutral" label="Off" />}</TableCell>
@@ -319,8 +329,7 @@ const BonusTab = ({ user, showMessage }) => {
                 <Btn kind="ghost" onClick={() => openHistory(r)}>History</Btn>
               </TableCell>
             </TableRow>
-          ))}
-        </DataTable>
+          )} />
       )}
       <FormDialog open={!!edit} title={edit ? `Bonus for ${edit.agent.legal_name}` : ""} submitLabel="Save bonus" onCancel={() => setEdit(null)} onSubmit={save}>
         {edit && <>
@@ -347,10 +356,9 @@ const BonusTab = ({ user, showMessage }) => {
         </DialogContent>
         <DialogActions><Btn onClick={() => setHistory(null)}>Close</Btn></DialogActions>
       </Dialog>
-    </Panel>
+    </>
   );
 };
-
 // ---------------------------------------------------------------- rules and rates (admin)
 const FIELDS = [
   ["vet_pct", "VET commission rate (%)", "number"], ["elicos_pct", "ELICOS commission rate (%)", "number"], ["min_attendance_pct", "Satisfactory attendance (%)", "number"],
@@ -369,7 +377,7 @@ const RulesTab = ({ showMessage }) => {
   };
   if (!form) return <LoadingSpinner />;
   return (
-    <Panel>
+    <>
       <Notice severity="info" style={{ marginBottom: 16 }}>These start with the rules in AFC's requirements. Change them when AFC confirms its final figures. Each agent can also have their own rates on the agent record.</Notice>
       <div style={{ display: "grid", gap: 16, maxWidth: 560 }}>
         {FIELDS.map(([k, label, type]) => <Field key={k} label={label} type={type} InputLabelProps={type === "date" ? { shrink: true } : undefined} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />)}
@@ -377,7 +385,7 @@ const RulesTab = ({ showMessage }) => {
         <Field label="Wording added to a clawback demand letter" multiline rows={3} value={form.clawback_text || ""} onChange={(e) => setForm({ ...form, clawback_text: e.target.value })} />
       </div>
       <div className="action-row"><Btn kind="primary" onClick={save}>Save rules</Btn></div>
-    </Panel>
+    </>
   );
 };
 

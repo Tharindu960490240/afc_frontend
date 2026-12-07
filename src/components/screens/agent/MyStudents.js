@@ -6,21 +6,23 @@ import "../../styles/adminPages.css";
 import { formatDate, formatDateTime } from "../admin/shared";
 import { myStudents } from "../../../services/phase78Service";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, DataTable, Notice, Panel, TableCell, TableRow, TabBar } from "../../ui";
+import { ListTable } from "../admin/ListKit";
+import { Badge, Notice, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 import { FlagBadge } from "../phase78Shared";
 
 // The agent's students from the college's student system. Read only, and only the basics.
 const MyStudents = ({ role }) => {
-  const [tab, setTab] = useState("current");
   const [data, setData] = useState(null);
   const load = useCallback(async () => {
-    setData(null);
-    const res = await myStudents(tab);
-    setData(res.success ? res.data : { students: [], error: res.message || "Could not load your students." });
-  }, [tab]);
+    const [cur, past] = await Promise.all([myStudents("current"), myStudents("historical")]);
+    if (!cur.success && !past.success) return setData({ students: [], error: cur.message || "Could not load your students." });
+    const rows = [...((cur.data && cur.data.students) || []), ...((past.data && past.data.students) || [])];
+    setData({ students: rows, last_synced: (cur.data && cur.data.last_synced) || (past.data && past.data.last_synced) });
+  }, []);
   useEffect(() => { load(); }, [load]);
   const rows = (data && data.students) || [];
+  const count = (f) => rows.filter(f).length;
 
   return (
     <div className="admin-page">
@@ -33,15 +35,22 @@ const MyStudents = ({ role }) => {
         Attendance colour: green is 90% or more, amber is 80 to 89%, red is below 80%. "No data" means AFC has not received an attendance figure yet.
         {data && data.last_synced ? ` Last updated ${formatDateTime(data.last_synced)}.` : " Nothing has been loaded from AFC's student system yet."}
       </Notice>
-      <Panel className="record-tabs">
-        <TabBar label="Student lists" value={tab} onChange={setTab} tabs={[{ value: "current", label: "Current students" }, { value: "historical", label: "Past students" }]} />
-      </Panel>
       {data === null ? <LoadingSpinner /> : (
-        <Panel>
-          {data.error && <Notice severity="warning">{data.error}</Notice>}
-          <DataTable label="My students" head={["Student", "Course", "Campus", "CoE dates", "Status", "Attendance"]} isEmpty={rows.length === 0}
-            emptyText={tab === "current" ? "No current students yet. Students appear here after they enrol." : "No past students."}>
-            {rows.map((s) => (
+        <>
+          {data.error && <Notice severity="warning" style={{ marginBottom: 16 }}>{data.error}</Notice>}
+          <ListTable
+            label="My students"
+            head={["Student", "Course", "Campus", "CoE dates", "Status", "Attendance"]}
+            rows={rows}
+            emptyText="No students yet. Students appear here after they enrol."
+            tabs={[
+              { value: "current", label: `Current students (${count((s) => s.is_current)})`, match: (s) => s.is_current },
+              { value: "past", label: `Past students (${count((s) => !s.is_current)})`, match: (s) => !s.is_current },
+            ]}
+            search={(s) => `${s.first_name} ${s.last_name} ${s.course_name || ""} ${s.campus || ""}`}
+            searchPlaceholder="Student, course or campus"
+            filters={[{ key: "flag", label: "Attendance", anyLabel: "Any attendance", options: [{ value: "green", label: "Green" }, { value: "amber", label: "Amber" }, { value: "red", label: "Red" }, { value: "no_data", label: "No data" }], match: (s, v) => s.attendance_flag === v }]}
+            renderRow={(s) => (
               <TableRow key={s.id}>
                 <TableCell><strong>{s.first_name} {s.last_name}</strong></TableCell>
                 <TableCell>{s.course_name || "-"}</TableCell>
@@ -50,9 +59,9 @@ const MyStudents = ({ role }) => {
                 <TableCell>{s.enrolment_status ? <Badge tone="info" label={s.enrolment_status} /> : "-"}</TableCell>
                 <TableCell><FlagBadge flag={s.attendance_flag} /></TableCell>
               </TableRow>
-            ))}
-          </DataTable>
-        </Panel>
+            )}
+          />
+        </>
       )}
     </div>
   );

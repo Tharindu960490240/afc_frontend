@@ -141,6 +141,13 @@
   .footer-col a {
     justify-content: center;
   }
+  /* addresses read better left-aligned with their icon than centred */
+  .footer-col a.footer-address {
+    justify-content: flex-start;
+    text-align: left;
+    width: 100%;
+    max-width: 320px;
+  }
 
   .footer-brand {
     justify-content: center;

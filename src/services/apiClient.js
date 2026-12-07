@@ -1,3 +1,4 @@
+import { busyFetch } from "../utils/busy";
 // ===============================
 // Shared request helper for signed-in API calls.
 // Adds the saved token. If the server says the session is no longer valid
@@ -11,7 +12,7 @@ export const apiRequest = async (url, { method = "GET", body } = {}) => {
   try {
     // A FormData body (file uploads) is sent as is; the browser sets its content type.
     const isForm = typeof FormData !== "undefined" && body instanceof FormData;
-    const res = await fetch(url, {
+    const res = await busyFetch(url, {
       method,
       headers: {
         ...(isForm ? {} : { "Content-Type": "application/json" }),
