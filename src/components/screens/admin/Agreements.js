@@ -87,7 +87,7 @@ const Agreements = ({ role }) => {
         </div>
         <SearchBar value={searchText} onChange={(v) => { setSearchText(v); setPage(1); }} placeholder="Agent, agency or agreement" />
 
-        <DataTable
+        <DataTable paginate={false}
           label="Agreements"
           head={["Agent", "Agreement", "Status", "Sent", "Expires", { label: "Actions" }]}
           isEmpty={!rows.length}

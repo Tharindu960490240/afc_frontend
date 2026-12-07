@@ -146,7 +146,7 @@ const TaskBoard = ({ role, user }) => {
           </p>
         )}
 
-        <DataTable
+        <DataTable paginate={false}
           head={["Task", "Type", "Owner", "Due", ""]}
           isEmpty={!loading && rows.length === 0}
           emptyText="No tasks match these filters."

@@ -206,11 +206,11 @@ const labelled = (head, children) =>
     }));
   });
 // Long lists are paged here automatically (10 rows a page by default), so no screen renders hundreds of rows at once.
-// A list that is already paged by the server hands in at most one page of rows, so no second pager appears.
-export const DataTable = ({ head, children, isEmpty, emptyText, label = "Table", pageSize = 10 }) => {
+// A list that has its own pager (ListTable, or a server-paged screen) passes paginate={false}, so there is never a second pager.
+export const DataTable = ({ head, children, isEmpty, emptyText, label = "Table", pageSize = 10, paginate = true }) => {
   const rows = React.Children.toArray(children);
   const [page, setPage] = React.useState(1);
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const pages = paginate ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
   const safe = Math.min(page, pages);
   React.useEffect(() => { if (page > pages) setPage(pages); }, [page, pages]);
   const visible = pages > 1 ? rows.slice((safe - 1) * pageSize, safe * pageSize) : rows;

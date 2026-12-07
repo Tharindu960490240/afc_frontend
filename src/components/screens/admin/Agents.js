@@ -144,7 +144,7 @@ const Agents = ({ role }) => {
           </div>
         </div>
 
-        <DataTable
+        <DataTable paginate={false}
           label="Agents"
           head={["Agent", "Country", "Agreement", "Expires", { label: "Actions" }]}
           isEmpty={!rows.length}

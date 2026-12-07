@@ -64,7 +64,7 @@ export const ListTable = ({
         </div>
       )}
       <LoadingSpinner open={!!loading} />
-      <DataTable label={label} head={head} isEmpty={!paged.slice.length} emptyText={loading ? "" : (shown.length === rows.length ? emptyText : "Nothing matches these filters.")}>
+      <DataTable paginate={false} label={label} head={head} isEmpty={!paged.slice.length} emptyText={loading ? "" : (shown.length === rows.length ? emptyText : "Nothing matches these filters.")}>
         {paged.slice.map(renderRow)}
       </DataTable>
       <Pager page={paged.page} limit={pageSize} total={shown.length} onChange={paged.setPage} />

@@ -160,7 +160,7 @@ const Users = ({ role, user }) => {
           />
         </div>
 
-        <DataTable
+        <DataTable paginate={false}
           label="Users"
           head={["Name", "Role", "Status", "Last sign-in", "Joined", { label: "Actions" }]}
           isEmpty={!rows.length}

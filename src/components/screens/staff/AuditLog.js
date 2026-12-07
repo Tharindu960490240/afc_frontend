@@ -88,7 +88,7 @@ const AuditLog = ({ role }) => {
         </SearchBar>
 
         <LoadingSpinner open={!!loading} />
-        <DataTable label="Audit log" head={["When", "Who", "What"]} isEmpty={!rows.length} emptyText={loading ? "" : "Nothing recorded for this view."}>
+        <DataTable paginate={false} label="Audit log" head={["When", "Who", "What"]} isEmpty={!rows.length} emptyText={loading ? "" : "Nothing recorded for this view."}>
           {rows.map((r) => (
             <TableRow key={r.id}>
               <TableCell>{formatDateTime(r.created_at)}</TableCell>

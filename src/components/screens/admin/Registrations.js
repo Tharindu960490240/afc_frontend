@@ -114,7 +114,7 @@ const Registrations = ({ role }) => {
           />
         </div>
 
-        <DataTable
+        <DataTable paginate={false}
           label="Registrations"
           head={[
             "Agent",

@@ -226,7 +226,7 @@ const Invitations = ({ role }) => {
         </div>
         <SearchBar value={searchText} onChange={(v) => { setSearchText(v); setPage(1); }} placeholder="Email or name" />
 
-        <DataTable
+        <DataTable paginate={false}
           label="Invitations"
           head={["Email", "Role", "Status", "Sent", "Expires", { label: "Actions" }]}
           isEmpty={!rows.length}
