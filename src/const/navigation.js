@@ -23,6 +23,9 @@ import {
   PersonAdd,
   Assessment,
   Security as SecurityIcon,
+  Paid,
+  Upload,
+  QuestionAnswer,
 } from "@mui/icons-material";
 
 // ===============================
@@ -53,6 +56,8 @@ const auditItem = item(FactCheck, "Audit log", "See who changed what, and when."
 const settingsItem = item(Settings, "Settings", "Reference questions, documents, deadlines, onboarding tasks and certificate details.", "/admin/settings");
 const reportsItem = item(Assessment, "Reports", "Compliance dashboard, agent pipeline, renewals and the weekly email.", "/admin/reports");
 const securityItem = item(SecurityIcon, "Security", "Two-step sign-in, Microsoft sign-in and upload scanning.", "/admin/security");
+const commissionItem = item(Paid, "Commission", "Agent invoices, approval, payment records, clawbacks and bonuses.", "/coms/commission");
+const importItem = item(Upload, "Student list import", "Load the student list from Axcelerate so agents can see their students.", "/coms/student-import");
 const profileItem = item(Person, "My profile", "See and update your details and change your password.", "/account/profile");
 
 // Put a heading above the first item of each section.
@@ -65,18 +70,18 @@ const staffMenu = (...parts) => [
 const withHome = (menu, home) => menu.map((i) => (i.home ? { ...i, path: home } : i));
 
 export const NAV_ITEMS = {
-  ceo: withHome(staffMenu([G.agents, registerItem, agreementsItem, inductionItem, broadcastItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/ceo"),
-  director: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/director"),
-  marketing_officer: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/marketing_officer"),
+  ceo: withHome(staffMenu([G.agents, registerItem, agreementsItem, inductionItem, broadcastItem, commissionItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/ceo"),
+  director: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem, commissionItem], [G.students, applicationsItem, reportItem, importItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/director"),
+  marketing_officer: withHome(staffMenu([G.agents, registerItem, inductionItem, broadcastItem, commissionItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/marketing_officer"),
   admissions: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem]), "/admissions"),
-  coe_admin: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/coe_admin"),
-  accounts: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem]), "/accounts"),
-  compliance: withHome(staffMenu([G.agents, registerItem, inductionItem], [G.students, applicationsItem, reportItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/compliance"),
+  coe_admin: withHome(staffMenu([G.agents, registerItem], [G.students, applicationsItem, importItem], [G.work, tasksItem], [G.setup, holidaysItem]), "/coe_admin"),
+  accounts: withHome(staffMenu([G.agents, registerItem, commissionItem], [G.students, applicationsItem]), "/accounts"),
+  compliance: withHome(staffMenu([G.agents, registerItem, inductionItem], [G.students, applicationsItem, reportItem, importItem], [G.work, tasksItem], [G.setup, holidaysItem], [G.people, auditItem]), "/compliance"),
   admin: [
     { icon: Dashboard, label: "Dashboard", path: "/admin", ready: true, home: true },
     ...sections(
-      [G.agents, registerItem, agreementsItem, inductionItem, broadcastItem],
-      [G.students, applicationsItem, reportItem, coursesItem, appSettingsItem],
+      [G.agents, registerItem, agreementsItem, inductionItem, broadcastItem, commissionItem],
+      [G.students, applicationsItem, reportItem, importItem, coursesItem, appSettingsItem],
       [G.work, tasksItem, reportsItem],
       [G.people, usersItem, invitationsItem, auditItem],
       [G.setup, holidaysItem, settingsItem, securityItem],
@@ -89,6 +94,9 @@ export const NAV_ITEMS = {
     { icon: UploadFile, label: "My agreement", text: "Read and sign your agent agreement online.", path: "/agent/agreement", ready: true },
     { icon: School, label: "My induction", text: "See when your induction is and how to join it.", path: "/agent/induction", ready: true },
     { icon: PersonAdd, label: "Student applications", text: "Submit the students you recommend and follow each application.", path: "/agent/applications", ready: true, group: "Working with AFC" },
+    { icon: Groups, label: "My students", text: "Your enrolled students, with course, CoE dates and attendance.", path: "/agent/students", ready: true },
+    { icon: Paid, label: "Commission", text: "Claim commission for enrolled students and follow your invoices.", path: "/agent/commission", ready: true },
+    { icon: QuestionAnswer, label: "Monitoring enquiry", text: "Answer AFC's 6-monthly monitoring questions.", path: "/agent/monitoring", ready: true },
     { icon: TrackChanges, label: "My leads", text: "Log the students you are talking to and track the outcome.", path: "/agent/leads", ready: true },
     { icon: Forum, label: "Communications", text: "Everything AFC has recorded about its contact with you.", path: "/agent/communications", ready: true },
     { icon: Person, label: "My profile", text: "See and update your details and change your password.", path: "/account/profile", ready: true, group: "Account" },

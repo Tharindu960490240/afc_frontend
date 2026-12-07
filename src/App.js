@@ -50,6 +50,11 @@ import InductionContent from "./components/screens/staff/InductionContent";
 import Broadcasts from "./components/screens/staff/Broadcasts";
 import MyLeads from "./components/screens/agent/MyLeads";
 import MyCommunications from "./components/screens/agent/MyCommunications";
+import MyStudents from "./components/screens/agent/MyStudents";
+import MyCommission from "./components/screens/agent/MyCommission";
+import MyMonitoring from "./components/screens/agent/MyMonitoring";
+import StaffCommission from "./components/screens/staff/StaffCommission";
+import PortfolioImport from "./components/screens/staff/PortfolioImport";
 import Holidays from "./components/screens/staff/Holidays";
 import AuditLog from "./components/screens/staff/AuditLog";
 import TaskBoard from "./components/screens/staff/TaskBoard";
@@ -489,6 +494,46 @@ const App = () => {
             element={
               <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.AGENT]}>
                 <StudentApplicationForm role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agent/students"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.AGENT]}>
+                <MyStudents role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agent/commission"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.AGENT]}>
+                <MyCommission role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agent/monitoring"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.AGENT]}>
+                <MyMonitoring role={role} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/coms/commission"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={STAFF_ROLES}>
+                <StaffCommission role={role} user={user} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/coms/student-import"
+            element={
+              <ProtectedRoute isSignedIn={isSignedIn} token={token} role={role} allowedRoles={[ROLES.ADMIN, ROLES.DIRECTOR, ROLES.COE_ADMIN, ROLES.COMPLIANCE]}>
+                <PortfolioImport role={role} />
               </ProtectedRoute>
             }
           />

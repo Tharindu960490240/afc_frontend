@@ -26,6 +26,7 @@ import DocumentsPanel from "./DocumentsPanel";
 import ApplicationPanel from "./ApplicationPanel";
 import TasksPanel from "./TasksPanel";
 import { CommunicationsPanel, LeadsTrainingPanel, MonitoringPanel } from "./CrmPanels";
+import { LifecyclePanel, StudentsPreviewPanel } from "./AgentLifecyclePanel";
 import { canWorkTask } from "./taskShared";
 import {
   addAgentPerson,
@@ -56,6 +57,8 @@ const TABS = [
   { key: "communications", label: "Communications" },
   { key: "leads", label: "Leads and training" },
   { key: "monitoring", label: "Monitoring" },
+  { key: "students", label: "Students" },
+  { key: "lifecycle", label: "Enquiry and ending" },
   { key: "history", label: "Status history" },
   { key: "activity", label: "Activity" },
 ];
@@ -709,6 +712,8 @@ const AgentRecord = ({ role, user }) => {
       {tab === "communications" && <CommunicationsPanel agent={agent} showMessage={showMessage} />}
       {tab === "leads" && <LeadsTrainingPanel agent={agent} role={role} showMessage={showMessage} />}
       {tab === "monitoring" && <MonitoringPanel agent={agent} role={role} showMessage={showMessage} onChanged={load} />}
+      {tab === "students" && <StudentsPreviewPanel agent={agent} role={role} showMessage={showMessage} />}
+      {tab === "lifecycle" && <LifecyclePanel agent={agent} role={role} user={user} showMessage={showMessage} onChanged={load} />}
 
       {tab === "history" && (
         <Panel>

@@ -37,6 +37,10 @@ export const API_ENDPOINTS = {
     MY_MFA_RECOVERY: `${API_BASE_URL}/auth/me/mfa/recovery`,
   },
 
+  COMMISSION: `${API_BASE_URL}/commission`,
+  BONUS: `${API_BASE_URL}/bonus`,
+  PORTFOLIO: `${API_BASE_URL}/portfolio`,
+  LIFECYCLE: `${API_BASE_URL}/lifecycle`,
   REPORTS: {
     COMPLIANCE: `${API_BASE_URL}/reports/compliance`,
     PIPELINE: `${API_BASE_URL}/reports/pipeline`,
