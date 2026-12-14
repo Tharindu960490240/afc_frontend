@@ -35,6 +35,12 @@ export const clawbackAction = (id, action, body = {}) => post(`${C}/staff/clawba
 export const commissionSettings = () => apiRequest(`${C}/staff/settings`);
 export const saveCommissionSettings = (body) => put(`${C}/staff/settings`, body);
 
+// ---- commission rates per agent (Onshore VET, ELICOS, Offshore; each can change over time)
+export const ratesOverview = () => apiRequest(`${C}/staff/rates`);
+export const agentRates = (agentId) => apiRequest(`${C}/staff/rates/${agentId}`);
+export const addAgentRate = (agentId, body) => post(`${C}/staff/rates/${agentId}`, body);
+export const cancelAgentRate = (agentId, rateId, reason) => post(`${C}/staff/rates/${agentId}/${rateId}/cancel`, { reason });
+
 // ---- bonus
 export const bonusOverview = () => apiRequest(B);
 export const bonusFor = (agentId) => apiRequest(`${B}/${agentId}`);

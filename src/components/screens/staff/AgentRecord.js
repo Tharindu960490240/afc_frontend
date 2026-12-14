@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowBack } from "@mui/icons-material";
 
 import "../../styles/adminPages.css";
@@ -27,6 +27,7 @@ import ApplicationPanel from "./ApplicationPanel";
 import TasksPanel from "./TasksPanel";
 import { CommunicationsPanel, LeadsTrainingPanel, MonitoringPanel } from "./CrmPanels";
 import { LifecyclePanel, StudentsPreviewPanel } from "./AgentLifecyclePanel";
+import AgentRatesPanel from "./AgentRatesPanel";
 import { canWorkTask } from "./taskShared";
 import {
   addAgentPerson,
@@ -58,6 +59,7 @@ const TABS = [
   { key: "leads", label: "Leads and training" },
   { key: "monitoring", label: "Monitoring" },
   { key: "students", label: "Students" },
+  { key: "commission_rates", label: "Commission rates" },
   { key: "lifecycle", label: "Enquiry and ending" },
   { key: "history", label: "Status history" },
   { key: "activity", label: "Activity" },
@@ -99,7 +101,8 @@ const AgentRecord = ({ role, user }) => {
   const [meta, setMeta] = useState({ staff: [], transitions: {}, permissions: {} });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState("overview");
+  const [search] = useSearchParams();
+  const [tab, setTab] = useState(search.get("tab") || "overview");
 
   const [dialog, setDialog] = useState(null); // "status" | "details" | "portfolio" | "person" | "delete" | "removePerson" | "milestone"
   const [form, setForm] = useState({});
@@ -714,6 +717,7 @@ const AgentRecord = ({ role, user }) => {
       {tab === "leads" && <LeadsTrainingPanel agent={agent} role={role} showMessage={showMessage} />}
       {tab === "monitoring" && <MonitoringPanel agent={agent} role={role} showMessage={showMessage} onChanged={load} />}
       {tab === "students" && <StudentsPreviewPanel agent={agent} role={role} showMessage={showMessage} />}
+      {tab === "commission_rates" && <AgentRatesPanel agent={agent} showMessage={showMessage} />}
       {tab === "lifecycle" && <LifecyclePanel agent={agent} role={role} user={user} showMessage={showMessage} onChanged={load} />}
 
       {tab === "history" && (

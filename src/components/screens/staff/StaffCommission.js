@@ -16,6 +16,7 @@ import { getHomeRoute } from "../../../const/roles";
 import { ListTable } from "../admin/ListKit";
 import { Badge, Btn, CheckField, DataTable, Field, Notice, TabbedPanel, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
+import { RatesOverviewTab } from "./AgentRatesPanel";
 import CustomSnackbar from "../CustomSnackbar";
 import { CheckList, INVOICE_LABEL, INVOICE_TONE, money, todayIso } from "../phase78Shared";
 
@@ -34,6 +35,7 @@ const StaffCommission = ({ role, user }) => {
   const tabs = [
     { value: "invoices", label: "Invoices" },
     { value: "clawbacks", label: "Clawbacks" },
+    { value: "rates", label: "Agent rates" },
     { value: "bonus", label: "Bonus" },
     ...(role === "admin" ? [{ value: "settings", label: "Rules and rates" }] : []),
   ];
@@ -48,6 +50,7 @@ const StaffCommission = ({ role, user }) => {
         <div style={{ marginTop: 16 }}>
           {tab === "invoices" && <InvoicesTab role={role} user={user} showMessage={showMessage} />}
           {tab === "clawbacks" && <ClawbacksTab role={role} showMessage={showMessage} />}
+          {tab === "rates" && <RatesOverviewTab />}
           {tab === "bonus" && <BonusTab user={user} showMessage={showMessage} />}
           {tab === "settings" && <RulesTab showMessage={showMessage} />}
         </div>
@@ -112,7 +115,7 @@ const InvoiceDialog = ({ id, role, user, onClose, onChanged, showMessage }) => {
     if (!res.success) { showMessage(res.message || "Could not open the invoice.", "error"); return onClose(); }
     setInv(res.data);
     const f = res.data.facts || {};
-    setFacts({ attendance_confirmed: !!f.attendance_confirmed_on, tuition_received: f.tuition_received ?? "", tuition_received_on: f.tuition_received_on || "", refunded_amount: f.refunded_amount || 0, refunded_on: f.refunded_on || "" });
+    setFacts({ attendance_confirmed: !!f.attendance_confirmed_on, tuition_received: f.tuition_received ?? "", tuition_received_on: f.tuition_received_on || "", refunded_amount: f.refunded_amount || 0, refunded_on: f.refunded_on || "", location_override: f.location_override || "" });
   }, [id, onClose, showMessage]);
   useEffect(() => { load(); }, [load]);
 
@@ -131,6 +134,7 @@ const InvoiceDialog = ({ id, role, user, onClose, onChanged, showMessage }) => {
     tuition_received_on: facts.tuition_received_on || null,
     refunded_amount: Number(facts.refunded_amount || 0),
     refunded_on: facts.refunded_on || null,
+    location_override: facts.location_override || null,
   }), "Saved.");
 
   const checks = (inv && ((inv.now && inv.now.checks) || inv.checks)) || [];
@@ -171,6 +175,8 @@ const InvoiceDialog = ({ id, role, user, onClose, onChanged, showMessage }) => {
                   {dateField({ label: "Date received", value: facts.tuition_received_on, onChange: (e) => setFacts((f) => ({ ...f, tuition_received_on: e.target.value })) })}
                   <Field label="Refunded to the student (AUD)" type="number" value={facts.refunded_amount} onChange={(e) => setFacts((f) => ({ ...f, refunded_amount: e.target.value }))}
                     helper="If this is entered after commission was paid, a clawback is created." />
+                  <Field label="Onshore or offshore (VET only)" options={[{ value: "", label: "Use what the application says" }, { value: "onshore", label: "Onshore" }, { value: "offshore", label: "Offshore" }]}
+                    value={facts.location_override || ""} onChange={(e) => setFacts((f) => ({ ...f, location_override: e.target.value }))} helper="Decides which of the agent's rates applies." />
                   {dateField({ label: "Date refunded", value: facts.refunded_on, onChange: (e) => setFacts((f) => ({ ...f, refunded_on: e.target.value })) })}
                 </div>
                 <div className="action-row" style={{ marginTop: 16 }}><Btn onClick={saveF} disabled={busy}>Save confirmed facts</Btn></div>
@@ -361,7 +367,7 @@ const BonusTab = ({ user, showMessage }) => {
 };
 // ---------------------------------------------------------------- rules and rates (admin)
 const FIELDS = [
-  ["vet_pct", "VET commission rate (%)", "number"], ["elicos_pct", "ELICOS commission rate (%)", "number"], ["min_attendance_pct", "Satisfactory attendance (%)", "number"],
+  ["vet_pct", "Standard onshore VET rate (%)", "number"], ["elicos_pct", "Standard ELICOS rate (%)", "number"], ["offshore_pct", "Standard offshore rate (%), leave empty until AFC decides", "number"], ["min_attendance_pct", "Satisfactory attendance (%)", "number"],
   ["attendance_weeks", "Weeks of attendance before commission", "number"], ["pay_within_days", "Days AFC has to pay", "number"], ["accounts_alert_day", "Day to alert Accounts", "number"],
   ["clawback_business_days", "Business days to repay a clawback", "number"], ["bonus_min_weeks", "Bonus: minimum course length (weeks)", "number"], ["transfer_cutoff", "Transfer cut-off date", "date"],
 ];
@@ -370,7 +376,8 @@ const RulesTab = ({ showMessage }) => {
   useEffect(() => { commissionSettings().then((r) => setForm(r.success ? r.data : {})); }, []);
   const save = async () => {
     const body = {};
-    FIELDS.forEach(([k, , type]) => { if (form[k] !== undefined && form[k] !== "") body[k] = type === "number" ? Number(form[k]) : form[k]; });
+    FIELDS.forEach(([k, , type]) => { if (form[k] !== undefined && form[k] !== "" && form[k] !== null) body[k] = type === "number" ? Number(form[k]) : form[k]; });
+    if (form.offshore_pct === "" || form.offshore_pct === null || form.offshore_pct === undefined) body.offshore_pct = null;
     body.invoice_note = form.invoice_note || ""; body.clawback_text = form.clawback_text || "";
     const res = await saveCommissionSettings(body);
     if (res.success) { showMessage("Saved."); setForm(res.data); } else showMessage(res.message || "Could not save.", "error");
@@ -378,7 +385,7 @@ const RulesTab = ({ showMessage }) => {
   if (!form) return <LoadingSpinner />;
   return (
     <>
-      <Notice severity="info" style={{ marginBottom: 16 }}>These start with the rules in AFC's requirements. Change them when AFC confirms its final figures. Each agent can also have their own rates on the agent record.</Notice>
+      <Notice severity="info" style={{ marginBottom: 16 }}>The three rates here are AFC's standard rates. They are used for an agent who has no rate of their own for that type of student. Set an agent's own rates, which can change over time, under Agent rates or on the agent record (Commission rates tab). Changing a standard rate affects only invoices sent after the change.</Notice>
       <div style={{ display: "grid", gap: 16, maxWidth: 560 }}>
         {FIELDS.map(([k, label, type]) => <Field key={k} label={label} type={type} InputLabelProps={type === "date" ? { shrink: true } : undefined} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />)}
         <Field label="Note shown to agents on the invoice page" multiline rows={2} value={form.invoice_note || ""} onChange={(e) => setForm({ ...form, invoice_note: e.target.value })} />

@@ -11,6 +11,7 @@ import { Badge, Btn, Field, Notice, TabbedPanel, TableCell, TableRow } from "../
 import LoadingSpinner from "../LoadingSpinner";
 import CustomSnackbar from "../CustomSnackbar";
 import { CheckList, INVOICE_LABEL, INVOICE_TONE, money, todayIso } from "../phase78Shared";
+const rateText = (n) => (n === null || n === undefined ? "not set yet" : `${Number(n)}%`);
 
 const dateField = (props) => <Field type="date" InputLabelProps={{ shrink: true }} {...props} />;
 
@@ -71,18 +72,19 @@ const MyCommission = ({ role }) => {
           {tab === "claim" && (
             <>
               <Notice severity="info" style={{ margin: "16px 0" }}>
-                Your rates: {elig.rate_vet}% for VET courses and {elig.rate_elicos}% for ELICOS, on the tuition AFC has received less any refunds.
+                Your rates today: {rateText(elig.rate_vet)} for onshore VET, {rateText(elig.rate_elicos)} for ELICOS and {rateText(elig.rate_offshore)} for offshore students, on the tuition AFC has received less any refunds. The rate for each student is the one that applied on their CoE date.
                 You can send an invoice once the student has completed 4 weeks of satisfactory attendance and the CoE has been issued. AFC pays within 42 days of your invoice.
                 {elig.invoice_note ? ` ${elig.invoice_note}` : ""}
               </Notice>
               {elig.error && <Notice severity="warning">{elig.error}</Notice>}
-              <ListTable bare label="Students ready to claim" head={["Student", "Course", "Starts", "Checks", ""]} rows={students} emptyText="No students are waiting for a commission claim."
+              <ListTable bare label="Students ready to claim" head={["Student", "Course", "Starts", "Your rate", "Checks", ""]} rows={students} emptyText="No students are waiting for a commission claim."
                 search={(s) => `${s.student_name} ${s.coe_number || ""} ${s.course}`} searchPlaceholder="Student, CoE number or course" pageSize={5}
                 renderRow={(s) => (
                   <TableRow key={s.application_id}>
                     <TableCell><strong>{s.student_name}</strong><div className="cell-sub">{s.coe_number}</div></TableCell>
                     <TableCell>{s.course}<div className="cell-sub">{s.course_type}</div></TableCell>
                     <TableCell>{formatDate(s.start_date)}</TableCell>
+                    <TableCell>{rateText(s.rate_pct)}<div className="cell-sub">{s.rate_label}</div></TableCell>
                     <TableCell style={{ minWidth: 280 }}><CheckList checks={s.checks} /></TableCell>
                     <TableCell><Btn kind="primary" disabled={!s.can_submit} onClick={() => open(s)}>Send invoice</Btn></TableCell>
                   </TableRow>
