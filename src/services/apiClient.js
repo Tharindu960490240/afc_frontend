@@ -6,13 +6,13 @@ import { busyFetch } from "../utils/busy";
 //
 // Always resolves to { success, message?, data?, pagination?, errors?, status }.
 // ===============================
-export const apiRequest = async (url, { method = "GET", body } = {}) => {
+export const apiRequest = async (url, { method = "GET", body, silent = false } = {}) => {
   const token = localStorage.getItem("Token");
 
   try {
     // A FormData body (file uploads) is sent as is; the browser sets its content type.
     const isForm = typeof FormData !== "undefined" && body instanceof FormData;
-    const res = await busyFetch(url, {
+    const res = await (silent ? fetch : busyFetch)(url, {
       method,
       headers: {
         ...(isForm ? {} : { "Content-Type": "application/json" }),

@@ -185,7 +185,7 @@ const StudentApplicationDetail = ({ role }) => {
         </Notice>
       )}
       {attention.map((t) => <Notice key={t} severity="warning" sx={{ mb: 1 }}>{t}</Notice>)}
-      {app.decision && <Notice severity={app.decision === "offer" ? "success" : "info"} sx={{ mb: 1 }}>{app.decision === "offer" ? "Decision: an offer will be made." : `Decision: not offered. ${app.decision_reason || ""}`}</Notice>}
+      {app.decision && <Notice severity={app.decision === "not_offered" ? "info" : "success"} sx={{ mb: 1 }}>{app.decision === "offer" ? "Decision: approved. An offer will be made." : app.decision === "alternate_offer" ? `Decision: alternate offer. ${app.decision_reason || ""}` : `Decision: rejected. ${app.decision_reason || ""}`}</Notice>}
 
       {app.can_assess && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -263,6 +263,7 @@ const StudentApplicationDetail = ({ role }) => {
               <Badge tone={app.payment ? "success" : "neutral"} label={app.payment ? "Confirmed" : "Waiting"} />
               {app.can_confirm_payment && <Btn kind="primary" onClick={() => { setForm({}); setDialog("payment"); }}>Confirm payment</Btn>}
             </li>
+            {app.document_rule && app.document_rule.document === "voe" && !app.coe && !app.voe && <li><Notice severity="info">{app.document_rule.reason}</Notice></li>}
             <li>
               <span style={{ flex: 1 }}><strong>Confirmation of Enrolment</strong><small>{app.coe ? `${app.coe.number}, issued ${formatDate(app.coe.issued_on)}` : "Issued in PRISMS by the CoE Administrator, then recorded here"}</small></span>
               <Badge tone={app.coe ? "success" : "neutral"} label={app.coe ? "Recorded" : "Waiting"} />
@@ -357,8 +358,8 @@ const StudentApplicationDetail = ({ role }) => {
         <Field label="What do you need?" multiline rows={4} value={form.note || ""} error={errors.note} inputProps={{ maxLength: 3000 }} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />
       </FormDialog>
       <FormDialog open={dialog === "decision"} title="Record the decision" intro="The agent is emailed. If you offer a place, the Letter of Offer is prepared next." submitLabel={busy ? "Saving..." : "Record decision"} onSubmit={submitDialog} onCancel={close}>
-        <Field label="Decision" value={form.decision || "offer"} options={[{ value: "offer", label: "Offer a place" }, { value: "not_offered", label: "Do not offer a place" }]} error={errors.decision} onChange={(e) => setForm((f) => ({ ...f, decision: e.target.value }))} />
-        <Field label={form.decision === "not_offered" ? "Reason (the agent sees this)" : "Note (optional)"} multiline rows={3} value={form.reason || ""} error={errors.reason} inputProps={{ maxLength: 3000 }} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
+        <Field label="Decision" value={form.decision || "offer"} options={[{ value: "offer", label: "Approve: offer a place" }, { value: "alternate_offer", label: "Alternate offer: a different course or campus" }, { value: "not_offered", label: "Reject: do not offer a place" }]} error={errors.decision} onChange={(e) => setForm((f) => ({ ...f, decision: e.target.value }))} />
+        <Field label={form.decision === "not_offered" ? "Reason (the agent sees this)" : form.decision === "alternate_offer" ? "What is offered instead (the agent sees this)" : "Note (optional)"} multiline rows={3} value={form.reason || ""} error={errors.reason} inputProps={{ maxLength: 3000 }} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
       </FormDialog>
       <FormDialog open={dialog === "withdraw"} title="Withdraw the application" intro="Use this when the student or agent withdraws it. It cannot be undone." danger submitLabel="Withdraw" onSubmit={submitDialog} onCancel={close}>
         <Field label="Reason" multiline rows={3} value={form.reason || ""} error={errors.reason} inputProps={{ maxLength: 1000 }} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />

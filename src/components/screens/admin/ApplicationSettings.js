@@ -99,6 +99,7 @@ const ApplicationSettings = ({ role }) => {
       {tab === "wording" && <Panel>
         <h2 style={{ marginTop: 0 }}>Wording and timing</h2>
         <div className="field-grid">
+          <Field label="Alert email for new applications and day-4 warnings" type="email" wide value={s.alert_email || ""} error={errors.alert_email} onChange={(e) => set({ alert_email: e.target.value })} helper="Sent in addition to the Admissions staff. Leave empty to send to staff only." />
           <Field label="Hours to submit after receiving the documents" type="number" value={s.docs_deadline_hours} error={errors.docs_deadline_hours} helper="Applications sent later are flagged for staff" onChange={(e) => set({ docs_deadline_hours: e.target.value })} />
           <Field label="Remind agents about unfinished drafts after (days)" type="number" value={s.draft_reminder_days ?? 7} error={errors.draft_reminder_days} helper="An agent is emailed when a draft has not changed for this long, then again each time this many days pass. 0 turns it off." onChange={(e) => set({ draft_reminder_days: e.target.value })} />
           <Field label="Working days to assess an application" type="number" value={s.assessment_working_days} error={errors.assessment_working_days} onChange={(e) => set({ assessment_working_days: e.target.value })} />
@@ -155,7 +156,7 @@ const ApplicationSettings = ({ role }) => {
           <Field label="Number of payments" type="number" value={(s.loo_instalments || {}).count ?? ""} error={errors.loo_instalments} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), count: e.target.value } })} helper="Tuition is split evenly. Courses of 25 weeks or less are one payment." />
           <Field label="Weeks between payments" type="number" value={(s.loo_instalments || {}).every_weeks ?? ""} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), every_weeks: e.target.value } })} helper="The first payment is due now. Staff can change every date on each letter." />
           <Field label="Study location for each campus (one per line, Campus: address)" wide multiline rows={3} value={locText} error={errors.loo_campus_locations} onChange={(e) => setLocText(e.target.value)} />
-          <Field label="Intake dates for each campus (one per line, Campus: date, date)" wide multiline rows={3} value={intakeText} error={errors.intake_dates} onChange={(e) => setIntakeText(e.target.value)}
+          <Field label="Intake dates for each campus (one per line, Campus: date, date). Leave empty for rolling intake" wide multiline rows={3} value={intakeText} error={errors.intake_dates} onChange={(e) => setIntakeText(e.target.value)}
             placeholder="Melbourne: 2027-02-01, 2027-05-03" helper="Use the year-month-day format. When a campus has dates here, agents must pick one of them as the start date. Leave a campus out to let agents type any date." />
           <Field label="Conditions of entry (printed in the special notes)" wide multiline rows={4} value={s.loo_conditions || ""} error={errors.loo_conditions} onChange={(e) => set({ loo_conditions: e.target.value })} />
 </>}

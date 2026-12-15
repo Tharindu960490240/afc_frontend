@@ -21,6 +21,10 @@ export const STATUS = {
   withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
+// AFC's stage names come from the server (r.stage); fall back to the status if an old response has none.
+const STAGE_TONE = { received: "info", under_review: "info", info_requested: "warning", approved: "success", alternate_offer: "success", waiting_payment: "warning", paid: "info", rejected: "danger", coe_issued: "success", draft: "neutral", withdrawn: "neutral" };
+export const stageBadge = (r) => (r.stage ? { label: r.stage.label, tone: STAGE_TONE[r.stage.key] || "neutral" } : STATUS[r.status] || { label: r.status, tone: "neutral" });
+
 // The agent's list of the students they have put forward.
 const StudentApplications = ({ role }) => {
   const navigate = useNavigate();
@@ -69,7 +73,7 @@ const StudentApplications = ({ role }) => {
           searchPlaceholder="Student, course or reference"
           actions={<Btn kind="primary" size="medium" onClick={start} disabled={busy || !cfg || !cfg.can_submit}>New application</Btn>}
           renderRow={(r) => {
-            const st = STATUS[r.status] || { label: r.status, tone: "neutral" };
+            const st = stageBadge(r);
             return (
               <TableRow key={r.id}>
                 <TableCell>{r.ref_no || "-"}</TableCell>

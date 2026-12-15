@@ -19,7 +19,7 @@ import {
 } from "../../../services/studentApplicationService";
 import { Badge, Btn, CheckField, Field, Notice, Panel } from "../../ui";
 import { FINAL_SECTIONS, STEPS, STEP_OF, YES_NO, getIn, prune, setIn } from "./studentFormSteps";
-import { STATUS } from "./StudentApplications";
+import { STATUS, stageBadge } from "./StudentApplications";
 
 const toSel = (v) => (v === true ? "yes" : v === false ? "no" : "");
 const fromSel = (v) => (v === "yes" ? true : v === "no" ? false : undefined);
@@ -227,7 +227,7 @@ const StudentApplicationForm = ({ role }) => {
   };
 
   // ---------- views ----------
-  const st = STATUS[app.status] || { label: app.status, tone: "neutral" };
+  const st = stageBadge(app);
   const header = (
     <div className="admin-head">
       <h1>{app.ref_no ? `Application ${app.ref_no}` : "New student application"} <Badge tone={st.tone} label={st.label} /></h1>

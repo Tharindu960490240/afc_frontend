@@ -8,6 +8,7 @@ import "../styles/topHeader.css";
 
 import LoadingSpinner from "./LoadingSpinner";
 import CustomSnackbar from "./CustomSnackbar";
+import NotificationBell from "./NotificationBell";
 
 import { get_token, getProfile } from "../../services/authService";
 import { TOGGLE_SIDE_NAV } from "../SideNav";
@@ -163,6 +164,8 @@ const TopHeader = ({ onSignOut, isSignedIn }) => {
 
         {/* RIGHT SIDE */}
         <div className="header-right">
+          {isSignedIn && user && <NotificationBell />}
+
           {/* THEME */}
           <IconButton
             className="theme-icon-btn"

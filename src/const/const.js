@@ -40,6 +40,7 @@ export const API_ENDPOINTS = {
   COMMISSION: `${API_BASE_URL}/commission`,
   BONUS: `${API_BASE_URL}/bonus`,
   PORTFOLIO: `${API_BASE_URL}/portfolio`,
+  NOTIFICATIONS: `${API_BASE_URL}/notifications`,
   LIFECYCLE: `${API_BASE_URL}/lifecycle`,
   REPORTS: {
     COMPLIANCE: `${API_BASE_URL}/reports/compliance`,
