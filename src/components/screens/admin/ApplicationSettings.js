@@ -11,12 +11,13 @@ import {
   downloadStudentForm, getApplicationSettings, saveApplicationSettings, saveDocumentTypes, toggleStudentForm, uploadStudentForm,
 } from "../../../services/studentApplicationService";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, CheckField, Field, Notice, Panel } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, TabBar } from "../../ui";
 
 const FIELDS = ["student_name", "ref_no", "course", "cricos_code", "campus", "start_date", "duration_weeks", "tuition_fee", "material_fee", "enrolment_fee", "total_fee", "conditions", "signer_name", "signer_title", "first_name", "student_address", "date", "date_of_birth", "passport_number", "coe_number"];
 
 // Wording and rules for student applications. AFC can change these without a developer.
 const ApplicationSettings = ({ role }) => {
+  const [tab, setTab] = useState("wording");
   const [data, setData] = useState(null);
   const [s, setS] = useState(null);
   const [locText, setLocText] = useState("");
@@ -88,7 +89,14 @@ const ApplicationSettings = ({ role }) => {
         <p>The wording agents and students see, the documents an application needs, and the forms agents can download. Change them here when AFC updates its documents. Applications already submitted keep their answers.</p>
       </div>
 
-      <Panel>
+      <div style={{ marginBottom: 16 }}>
+        <TabBar label="Application settings sections" value={tab} onChange={setTab} tabs={[
+          { value: "wording", label: "Wording and timing" }, { value: "emails", label: "Emails" }, { value: "letter", label: "Letter: details" }, { value: "covering", label: "Covering letter" }, { value: "accepting", label: "Accepting the offer" }, { value: "terms", label: "Terms" }, { value: "voe", label: "VoE" },
+          { value: "english", label: "English evidence" }, { value: "points", label: "Points to confirm" }, { value: "documents", label: "Documents needed" }, { value: "forms", label: "Downloadable forms" },
+        ]} />
+      </div>
+
+      {tab === "wording" && <Panel>
         <h2 style={{ marginTop: 0 }}>Wording and timing</h2>
         <div className="field-grid">
           <Field label="Hours to submit after receiving the documents" type="number" value={s.docs_deadline_hours} error={errors.docs_deadline_hours} helper="Applications sent later are flagged for staff" onChange={(e) => set({ docs_deadline_hours: e.target.value })} />
@@ -111,10 +119,9 @@ const ApplicationSettings = ({ role }) => {
           <Btn onClick={() => set({ declaration_items: [...s.declaration_items, ""] })} disabled={s.declaration_items.length >= 12}>Add a statement</Btn>
           <Btn kind="primary" size="medium" disabled={busy} onClick={saveSettings}>{busy ? "Saving..." : "Save wording and timing"}</Btn>
         </div>
-      </Panel>
+      </Panel>}
 
-
-      <Panel style={{ marginTop: 16 }}>
+      {tab === "emails" && <Panel>
         <h2 style={{ marginTop: 0 }}>Emails about student applications</h2>
         <p className="app-hint">Choose an email to change its wording. Fields in double curly brackets are filled in when it is sent. **Words between stars** print in bold, and a blank line starts a new paragraph. Anything you have not changed keeps the built-in wording.</p>
         <div className="field-grid">
@@ -132,16 +139,17 @@ const ApplicationSettings = ({ role }) => {
           <Btn onClick={() => { const rest = { ...(s.email_text || {}) }; delete rest[mailKey]; set({ email_text: rest }); }}>Use the built-in wording for this email</Btn>
           <Btn kind="primary" size="medium" disabled={busy} onClick={saveSettings}>{busy ? "Saving..." : "Save emails"}</Btn>
         </div>
-      </Panel>
+      </Panel>}
 
-      <Panel style={{ marginTop: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Letter of Offer and Verification of Enrolment</h2>
-        <p className="app-hint">
+      {["letter", "covering", "accepting", "terms", "voe", "english", "points"].includes(tab) && <Panel>
+        <h2 style={{ marginTop: 0 }}>{tab === "letter" ? "Letter of Offer: signer, payments and dates" : tab === "covering" ? "Covering letter" : tab === "accepting" ? "Accepting this offer" : tab === "terms" ? "Terms and conditions" : tab === "voe" ? "Verification of Enrolment" : tab === "english" ? "English language evidence" : "Points for AFC to confirm"}</h2>
+        {["letter", "covering"].includes(tab) && <p className="app-hint">
           This is AFC's Letter of Offer and Student Agreement (Onshore V3.2). The covering letter, the "accepting this offer" page with the bank details, and the terms are printed as written here.
           The student's details, the course and fee tables and the payment schedule are filled in for each student. Letters cannot be issued until you tick "confirmed".
           Fields in double curly brackets in the covering letter are filled in for each student: {FIELDS.map((f) => `{{${f}}}`).join(", ")}.
-        </p>
+        </p>}
         <div className="field-grid">
+          {tab === "letter" && <>
           <Field label="Signed by (name)" value={s.loo_signer_name || ""} error={errors.loo_signer_name} onChange={(e) => set({ loo_signer_name: e.target.value })} />
           <Field label="Signed by (position)" value={s.loo_signer_title || ""} error={errors.loo_signer_title} onChange={(e) => set({ loo_signer_title: e.target.value })} />
           <Field label="Number of payments" type="number" value={(s.loo_instalments || {}).count ?? ""} error={errors.loo_instalments} onChange={(e) => set({ loo_instalments: { ...(s.loo_instalments || {}), count: e.target.value } })} helper="Tuition is split evenly. Courses of 25 weeks or less are one payment." />
@@ -150,15 +158,23 @@ const ApplicationSettings = ({ role }) => {
           <Field label="Intake dates for each campus (one per line, Campus: date, date)" wide multiline rows={3} value={intakeText} error={errors.intake_dates} onChange={(e) => setIntakeText(e.target.value)}
             placeholder="Melbourne: 2027-02-01, 2027-05-03" helper="Use the year-month-day format. When a campus has dates here, agents must pick one of them as the start date. Leave a campus out to let agents type any date." />
           <Field label="Conditions of entry (printed in the special notes)" wide multiline rows={4} value={s.loo_conditions || ""} error={errors.loo_conditions} onChange={(e) => set({ loo_conditions: e.target.value })} />
-          <Field label="Covering letter" wide multiline rows={16} value={s.loo_template || ""} error={errors.loo_template} onChange={(e) => set({ loo_template: e.target.value })} />
-          <Field label="Accepting this offer, and the bank details" wide multiline rows={14} value={s.loo_accepting || ""} error={errors.loo_accepting} onChange={(e) => set({ loo_accepting: e.target.value })}
-            helper='A line starting "# " is a heading, "- " a bullet, "|| a | b" a table row, and a blank line starts a new paragraph.' />
-          <Field label="Terms and conditions (everything after the payment schedule)" wide multiline rows={24} value={s.loo_terms || ""} error={errors.loo_terms} onChange={(e) => set({ loo_terms: e.target.value })}
-            helper='"# " heading, "## " bold line, "- " bullet, "| a | b" table row (the first row is the header), blank line between paragraphs. The signature boxes are added after this text.' />
-          <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })}
-            helper="Keep {{details}} on its own line: the student and course tables go there. Other fields: {{date_short}}, {{college_name}}, {{college_phone}}, {{college_email}}, {{his_her}}, {{signer_name}}, {{signer_title}}." />
-          <div className="is-wide">
-            <h3 style={{ margin: "8px 0 4px" }}>English language evidence (English Comparison Table)</h3>
+</>}
+          {tab === "covering" && <Field label="Covering letter" wide multiline rows={16} value={s.loo_template || ""} error={errors.loo_template} onChange={(e) => set({ loo_template: e.target.value })} />}
+          {tab === "letter" && <>
+</>}
+          {tab === "accepting" && <Field label="Accepting this offer, and the bank details" wide multiline rows={14} value={s.loo_accepting || ""} error={errors.loo_accepting} onChange={(e) => set({ loo_accepting: e.target.value })}
+            helper='A line starting "# " is a heading, "- " a bullet, "|| a | b" a table row, and a blank line starts a new paragraph.' />}
+          {tab === "letter" && <>
+</>}
+          {tab === "terms" && <Field label="Terms and conditions (everything after the payment schedule)" wide multiline rows={24} value={s.loo_terms || ""} error={errors.loo_terms} onChange={(e) => set({ loo_terms: e.target.value })}
+            helper='"# " heading, "## " bold line, "- " bullet, "| a | b" table row (the first row is the header), blank line between paragraphs. The signature boxes are added after this text.' />}
+          {tab === "letter" && <>
+</>}
+          {tab === "voe" && <Field label="Verification of Enrolment text" wide multiline rows={10} value={s.voe_template || ""} error={errors.voe_template} onChange={(e) => set({ voe_template: e.target.value })}
+            helper="Keep {{details}} on its own line: the student and course tables go there. Other fields: {{date_short}}, {{college_name}}, {{college_phone}}, {{college_email}}, {{his_her}}, {{signer_name}}, {{signer_title}}." />}
+          {tab === "letter" && <>
+          </>}
+          {tab === "english" && <div className="is-wide">
             <p className="app-hint">The English evidence AFC accepts. Staff see this table and are warned when a student's IELTS, PTE or TOEFL score is below the minimum or the result is too old. The warning does not stop the application.</p>
             {eng.map((r, i) => (
               <div key={i} style={{ border: "1px solid #d5d7ee", borderRadius: 8, padding: 14, marginBottom: 14 }}>
@@ -178,9 +194,8 @@ const ApplicationSettings = ({ role }) => {
               <Btn size="small" onClick={() => set({ english_requirements: [...eng, { method: "", overall: "", individual: "", comments: "" }] })}>Add a row</Btn>
             </div>
             <Field label="Note under the table" wide multiline rows={2} value={s.english_note || ""} onChange={(e) => set({ english_note: e.target.value })} />
-          </div>
-          <div className="is-wide">
-            <h3 style={{ margin: "8px 0 4px" }}>Points for AFC to confirm</h3>
+          </div>}
+          {tab === "points" && <div className="is-wide">
             <p className="app-hint">AFC marked these parts of its Letter of Offer for checking. Tick each one when AFC has confirmed it. Staff see how many are still open when they issue a letter.</p>
             {points.map((p, i) => (
               <div key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 8, alignItems: "center", marginBottom: 16 }}>
@@ -193,15 +208,15 @@ const ApplicationSettings = ({ role }) => {
             <div style={{ margin: "6px 0 16px" }}>
               <Btn size="small" kind="outline" onClick={() => set({ loo_open_points: [...points, { text: "", done: false }] })}>Add a point</Btn>
             </div>
-          </div>
-          <CheckField wide label="AFC has confirmed this wording. Letters can now be issued." checked={Boolean(s.letters_confirmed)} onChange={(on) => set({ letters_confirmed: on })} />
+          </div>}
+          {tab === "letter" && <CheckField wide label="AFC has confirmed this wording. Letters can now be issued." checked={Boolean(s.letters_confirmed)} onChange={(on) => set({ letters_confirmed: on })} />}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-          <Btn kind="primary" size="medium" disabled={busy} onClick={saveSettings}>{busy ? "Saving..." : "Save letter wording"}</Btn>
+          <Btn kind="primary" size="medium" disabled={busy} onClick={saveSettings}>{busy ? "Saving..." : tab === "letter" ? "Save letter wording" : "Save"}</Btn>
         </div>
-      </Panel>
+      </Panel>}
 
-      <Panel style={{ marginTop: 16 }}>
+      {tab === "documents" && <Panel>
         <h2 style={{ marginTop: 0 }}>Documents an application needs</h2>
         <p className="app-hint">Tick Required for the documents an agent must upload before submitting. A document type is switched off, never deleted. The signed enrolment form must stay required.</p>
         {errors.items && <Notice severity="error" sx={{ mb: 1 }}>{errors.items}</Notice>}
@@ -216,9 +231,9 @@ const ApplicationSettings = ({ role }) => {
           <Btn onClick={() => setTypes((l) => [...l, { key: "", label: "", required: false, active: true }])}>Add a document</Btn>
           <Btn kind="primary" size="medium" disabled={busy} onClick={saveTypes}>{busy ? "Saving..." : "Save document list"}</Btn>
         </div>
-      </Panel>
+      </Panel>}
 
-      <Panel style={{ marginTop: 16 }}>
+      {tab === "forms" && <Panel>
         <h2 style={{ marginTop: 0 }}>Forms agents can download</h2>
         <p className="app-hint">For example the Genuine Student form or the Credit Transfer and RPL form. Agents see these on the last step of an application.</p>
         <ul className="dd-list">
@@ -239,7 +254,7 @@ const ApplicationSettings = ({ role }) => {
           <FilePick key={pickKey} id="sf-file" label="File" file={formFile} error={errors.file} onChange={setFormFile} />
           <div style={{ marginTop: 10 }}><Btn kind="primary" size="medium" disabled={busy} onClick={sendForm}>Add the form</Btn></div>
         </div>
-      </Panel>
+      </Panel>}
       <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
     </div>
   );

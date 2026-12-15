@@ -13,7 +13,7 @@ import { SearchBar, useDebounced } from "../admin/ListKit";
 import { DataTable, FilterField, Panel, TabBar, TableCell, TableRow } from "../../ui";
 import LoadingSpinner from "../LoadingSpinner";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 10;
 const ENTITIES = [
   { key: "", label: "Everything" },
   { key: "agent", label: "Agent register" },

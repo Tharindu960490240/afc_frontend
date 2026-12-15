@@ -14,7 +14,7 @@ import {
 } from "../../../services/comsService";
 import { Btn, DataTable, Field, FilterField, Panel, TabBar, TableCell, TableRow } from "../../ui";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 const today = () => new Date().toLocaleDateString("en-CA");
 
 // E5-2: the regulatory task board. Filter by type, owner, overdue and agent; export to CSV.

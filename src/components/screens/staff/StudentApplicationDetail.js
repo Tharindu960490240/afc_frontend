@@ -18,7 +18,7 @@ import {
 import { STATUS } from "../agent/StudentApplications";
 import { STEPS, getIn } from "../agent/studentFormSteps";
 import { dueLabel } from "./StudentApplicationQueue";
-import { Badge, Btn, Field, Notice, Panel } from "../../ui";
+import { Badge, Btn, Field, Notice, Panel, TabBar } from "../../ui";
 
 const DOC_TONE = { received: "warning", accepted: "success", needs_update: "danger", missing: "neutral" };
 const DOC_LABEL = { received: "To check", accepted: "Accepted", needs_update: "Needs updating", missing: "Not uploaded" };
@@ -36,33 +36,40 @@ const show = (fd, value, app) => {
   return String(value);
 };
 
-const Answers = ({ app }) => (
-  <>
-    {STEPS.map((step) => (
-      <div key={step.key} style={{ marginBottom: 16 }}>
-        <h3 style={{ margin: "0 0 6px" }}>{step.title}</h3>
-        <dl className="dd-answers">
-          {step.fields.filter((f) => !f.h).map((f) => {
-            const value = show(f, getIn(app.data[f.s] || {}, f.f), app);
-            return value ? <div key={`${f.s}.${f.f}`}><dt>{f.label}</dt><dd>{value}</dd></div> : null;
-          })}
-        </dl>
+const Answers = ({ app }) => {
+  const [part, setPart] = useState(STEPS[0].key);
+  const tabs = [...STEPS.map((st) => ({ value: st.key, label: st.title })), { value: "declaration", label: "Declaration" }];
+  const step = STEPS.find((st) => st.key === part);
+  return (
+    <>
+      <TabBar label="Student details sections" value={part} onChange={setPart} tabs={tabs} />
+      <div style={{ marginTop: 16 }}>
+        {step && (
+          <dl className="dd-answers">
+            {step.fields.filter((f) => !f.h).map((f) => {
+              const value = show(f, getIn(app.data[f.s] || {}, f.f), app);
+              return value ? <div key={`${f.s}.${f.f}`}><dt>{f.label}</dt><dd>{value}</dd></div> : null;
+            })}
+          </dl>
+        )}
+        {part === "declaration" && (
+          <dl className="dd-answers">
+            <div><dt>Student's name on the declaration</dt><dd>{(app.data.declaration || {}).student_name || "-"}</dd></div>
+            <div><dt>Date signed</dt><dd>{(app.data.declaration || {}).date ? formatDate(app.data.declaration.date) : "-"}</dd></div>
+            <div><dt>Statements ticked</dt><dd>{((app.data.declaration || {}).items || []).filter(Boolean).length}</dd></div>
+            <div><dt>Documents received by the agent on</dt><dd>{(app.data.confirmations || {}).docs_received_on ? formatDate(app.data.confirmations.docs_received_on) : "-"}</dd></div>
+            <div><dt>Pre-enrolment pack sent</dt><dd>{(app.data.confirmations || {}).pre_enrolment_sent ? "Confirmed" : "No"}</dd></div>
+            <div><dt>Agent did not sign for the student</dt><dd>{(app.data.confirmations || {}).agent_not_signed ? "Confirmed" : "No"}</dd></div>
+          </dl>
+        )}
       </div>
-    ))}
-    <h3 style={{ margin: "0 0 6px" }}>Declaration and confirmations</h3>
-    <dl className="dd-answers">
-      <div><dt>Student's name on the declaration</dt><dd>{(app.data.declaration || {}).student_name || "-"}</dd></div>
-      <div><dt>Date signed</dt><dd>{(app.data.declaration || {}).date ? formatDate(app.data.declaration.date) : "-"}</dd></div>
-      <div><dt>Statements ticked</dt><dd>{((app.data.declaration || {}).items || []).filter(Boolean).length}</dd></div>
-      <div><dt>Documents received by the agent on</dt><dd>{(app.data.confirmations || {}).docs_received_on ? formatDate(app.data.confirmations.docs_received_on) : "-"}</dd></div>
-      <div><dt>Pre-enrolment pack sent</dt><dd>{(app.data.confirmations || {}).pre_enrolment_sent ? "Confirmed" : "No"}</dd></div>
-      <div><dt>Agent did not sign for the student</dt><dd>{(app.data.confirmations || {}).agent_not_signed ? "Confirmed" : "No"}</dd></div>
-    </dl>
-  </>
-);
+    </>
+  );
+};
 
 // One submitted student application: the answers, the documents, and what staff can do about it.
 const StudentApplicationDetail = ({ role }) => {
+  const [tab, setTab] = useState(null);
   const { id } = useParams();
   const [app, setApp] = useState(null);
   const [dialog, setDialog] = useState(null); // info | decision | withdraw | doc
@@ -149,6 +156,10 @@ const StudentApplicationDetail = ({ role }) => {
     return run(() => recordCoe(id, payload), "CoE recorded and the agent told.");
   };
 
+  const hasLetterTab = !!(app.letter || app.can_prepare_letter || app.payment || app.coe);
+  const curTab = tab || (hasLetterTab && ["decision_made", "coe_issued"].includes(app.status) ? "letter" : "documents");
+  const tabShown = (k) => (k === "letter" && !hasLetterTab ? false : curTab === k || (curTab === "letter" && !hasLetterTab && k === "documents"));
+
   return (
     <div className="admin-page">
       <Link to="/coms/applications" className="admin-back"><ArrowBack fontSize="small" /> Student applications</Link>
@@ -190,7 +201,22 @@ const StudentApplicationDetail = ({ role }) => {
       {app.status === "info_requested" && <Notice severity="info" sx={{ mb: 2 }}>Waiting for the agent to reply. It comes back to review when they submit again.</Notice>}
 
 
-      {(app.letter || app.can_prepare_letter || app.payment || app.coe) && (
+      {(() => {
+        const hasLetter = !!(app.letter || app.can_prepare_letter || app.payment || app.coe);
+        const docWait = (app.documents || []).filter((d) => d.status === "received").length;
+        const tabs = [
+          { value: "documents", label: `Documents${docWait ? ` (${docWait} to check)` : ""}` },
+          ...(hasLetter ? [{ value: "letter", label: "Letter, payment and CoE" }] : []),
+          { value: "answers", label: "Student details" },
+          { value: "notes", label: `Notes${notes.length ? ` (${notes.length})` : ""}` },
+          { value: "history", label: "History" },
+        ];
+        const first = hasLetter && ["decision_made", "coe_issued"].includes(app.status) ? "letter" : "documents";
+        const cur = tabs.some((t) => t.value === tab) ? tab : first;
+        return <div style={{ marginBottom: 16 }}><TabBar label="Application sections" value={cur} onChange={setTab} tabs={tabs} /></div>;
+      })()}
+
+      {tabShown("letter") && (app.letter || app.can_prepare_letter || app.payment || app.coe) && (
         <Panel style={{ marginBottom: 16 }}>
           <h2 style={{ marginTop: 0 }}>Letter of Offer, payment and CoE</h2>
           {versions.length > 1 && (
@@ -253,7 +279,7 @@ const StudentApplicationDetail = ({ role }) => {
         </Panel>
       )}
 
-      <Panel>
+      {tabShown("documents") && <Panel>
         <h2 style={{ marginTop: 0 }}>Documents</h2>
         {app.can_review_docs && app.documents.some((d) => d.status === "received") && (
           <div style={{ marginBottom: 8 }}>
@@ -285,14 +311,14 @@ const StudentApplicationDetail = ({ role }) => {
             </li>
           ))}
         </ul>
-      </Panel>
+      </Panel>}
 
-      <Panel style={{ marginTop: 16 }}>
-        <h2 style={{ marginTop: 0 }}>What the agent entered</h2>
+      {tabShown("answers") && <Panel>
+        <h2 style={{ marginTop: 0, marginBottom: 12 }}>What the agent entered</h2>
         <Answers app={app} />
-      </Panel>
+      </Panel>}
 
-      <Panel style={{ marginBottom: 16 }}>
+      {tabShown("notes") && <Panel style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>Staff notes</h2>
         <p className="app-hint">Only AFC staff can see these. The agent never does.</p>
         <Field label="Add a note" multiline rows={2} value={noteText} inputProps={{ maxLength: 3000 }} onChange={(e) => setNoteText(e.target.value)} />
@@ -311,8 +337,8 @@ const StudentApplicationDetail = ({ role }) => {
             ))}
           </ul>
         )}
-      </Panel>
-      <Panel style={{ marginTop: 16 }}>
+      </Panel>}
+      {tabShown("history") && <Panel>
         <h2 style={{ marginTop: 0 }}>History</h2>
         <ul className="dd-list">
           {app.history.map((h) => (
@@ -325,7 +351,7 @@ const StudentApplicationDetail = ({ role }) => {
             </li>
           ))}
         </ul>
-      </Panel>
+      </Panel>}
 
       <FormDialog open={dialog === "info"} title="Ask the agent for more" intro="The agent is emailed and can change the application and submit it again. The 5-day clock keeps running from the original date." submitLabel={busy ? "Sending..." : "Send to the agent"} onSubmit={submitDialog} onCancel={close}>
         <Field label="What do you need?" multiline rows={4} value={form.note || ""} error={errors.note} inputProps={{ maxLength: 3000 }} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />

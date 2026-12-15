@@ -26,7 +26,7 @@ import {
 } from "../../../services/comsService";
 import { CheckField, Field, FilterField, TabBar, Btn, Panel, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "../../ui";
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 10;
 const EMPTY = { legal_name: "", contact_name: "", email: "", phone: "", country: "", send_link: true };
 
 const AgentRegister = ({ role }) => {

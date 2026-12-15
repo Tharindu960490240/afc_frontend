@@ -77,6 +77,7 @@ export const Field = ({ label, error, helper, options, multiline, rows, onChange
       select={isSelect}
       multiline={multiline}
       minRows={multiline ? rows || 3 : undefined}
+      maxRows={multiline ? Math.min(Math.max(rows || 3, 3) + 4, 20) : undefined}
       onChange={onChange}
       inputProps={inputProps}
       InputLabelProps={hasBlank ? { shrink: true, ...InputLabelProps } : InputLabelProps}
