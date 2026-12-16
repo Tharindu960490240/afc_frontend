@@ -36,7 +36,7 @@ import {
   validateAll,
   validateStep,
 } from "./applicationModel";
-import { Btn, Notice, PasswordStrength } from "../../ui";
+import { Btn, Notice, Panel, PasswordStrength } from "../../ui";
 
 const CONSENT_TEXT =
   "I agree to Australian Federation College collecting and handling my personal information to manage my registration and our work together, in line with the Australian Privacy Principles.";
@@ -1148,12 +1148,13 @@ const ApplicationForm = ({ mode, initial, onSubmit, accountEmail }) => {
 
   return (
     <div className="app-form" ref={top}>
+      <Panel className="record-tabs">
       <Stepper
         activeStep={step}
         alternativeLabel
         className="app-steps"
         aria-label="Progress"
-        sx={{ mb: 2.5 }}
+        sx={{ mb: 0 }}
       >
         {steps.map((s) => (
           <Step key={s.key}>
@@ -1161,6 +1162,7 @@ const ApplicationForm = ({ mode, initial, onSubmit, accountEmail }) => {
           </Step>
         ))}
       </Stepper>
+      </Panel>
       <p className="app-step-mobile">
         Step {step + 1} of {steps.length}: <strong>{steps[step].title}</strong>
       </p>

@@ -27,13 +27,14 @@ import {
   downloadAgreementFile,
   downloadAgreementPdf,
 } from "../../../services/agreementService";
-import { Btn, Field, Notice, Panel } from "../../ui";
+import { Btn, Field, Notice, Panel, TabBar } from "../../ui";
 
 const todayText = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
 
 const AgreementDetail = () => {
   const { id } = useParams();
   const [data, setData] = useState(null);
+  const [tab, setTab] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState(null); // "approve" | "reject" | "cancel"
@@ -128,6 +129,7 @@ const AgreementDetail = () => {
 
   const status = data.status;
   const canReview = status === "submitted";
+  const curTab = tab || (data.in_portal ? "agreement" : "documents");
   const canCancel = ["sent", "submitted", "rejected", "active"].includes(data.stored_status);
 
   return (
@@ -138,10 +140,13 @@ const AgreementDetail = () => {
 
       <div className="admin-head">
         <h1>{data.title}</h1>
-        <p>
-          {data.agent_first_name} {data.agent_last_name}
-          {data.agency_name ? ` · ${data.agency_name}` : ""} · {data.agent_email}
-        </p>
+        <div className="record-head">
+          <StatusBadge status={status} />
+          <span className="cell-sub">
+            {data.agent_first_name} {data.agent_last_name}
+            {data.agency_name ? ` · ${data.agency_name}` : ""} · {data.agent_email}
+          </span>
+        </div>
       </div>
 
       {/* ---------- what needs doing ---------- */}
@@ -170,12 +175,36 @@ const AgreementDetail = () => {
         </Notice>
       )}
 
+      {(canReview || canCancel || data.in_portal) && (
+        <Panel>
+          <h2>Actions</h2>
+          <div className="action-row">
+            {canReview && (
+              <>
+                <Btn kind="primary" size="medium"  onClick={() => openDialog("approve")}>
+                  Countersign
+                </Btn>
+                <Btn kind="danger"  onClick={() => openDialog("reject")}>
+                  Reject
+                </Btn>
+              </>
+            )}
+            {data.in_portal && (
+              <Btn onClick={handlePdf}>
+                {data.final_file_id ? "Download final PDF" : "Download PDF"}
+              </Btn>
+            )}
+            {canCancel && (
+              <Btn kind="danger"  onClick={() => openDialog("cancel")}>
+                {data.stored_status === "active" ? "Terminate" : "Cancel agreement"}
+              </Btn>
+            )}
+          </div>
+        </Panel>
+      )}
+
       <Panel>
         <div className="summary-grid">
-          <div className="summary-item">
-            <span>Status</span>
-            <strong><StatusBadge status={status} /></strong>
-          </div>
           <div className="summary-item">
             <span>Sent</span>
             <strong>{formatDate(data.sent_at)}</strong>
@@ -200,34 +229,17 @@ const AgreementDetail = () => {
             </strong>
           </div>
         </div>
-
-        {(canReview || canCancel || data.in_portal) && (
-          <div className="action-row" style={{ marginTop: 20 }}>
-            {canReview && (
-              <>
-                <Btn kind="primary" size="medium"  onClick={() => openDialog("approve")}>
-                  Countersign
-                </Btn>
-                <Btn kind="danger"  onClick={() => openDialog("reject")}>
-                  Reject
-                </Btn>
-              </>
-            )}
-            {data.in_portal && (
-              <Btn onClick={handlePdf}>
-                {data.final_file_id ? "Download final PDF" : "Download PDF"}
-              </Btn>
-            )}
-            {canCancel && (
-              <Btn kind="danger"  onClick={() => openDialog("cancel")}>
-                {data.stored_status === "active" ? "Terminate" : "Cancel agreement"}
-              </Btn>
-            )}
-          </div>
-        )}
       </Panel>
 
-      {data.in_portal && (
+      <Panel className="record-tabs">
+        <TabBar label="Agreement sections" value={curTab} onChange={setTab} tabs={[
+          ...(data.in_portal ? [{ value: "agreement", label: "Agreement" }] : []),
+          { value: "documents", label: `Documents${data.files.length ? ` (${data.files.length})` : ""}` },
+          { value: "history", label: "History" },
+        ]} />
+      </Panel>
+
+      {curTab === "agreement" && data.in_portal && (
         <Panel>
           <h2>Agreement</h2>
           <AgreementDocument blocks={data.document} />
@@ -235,9 +247,10 @@ const AgreementDetail = () => {
         </Panel>
       )}
 
-      {data.files.length > 0 && (
+      {curTab === "documents" && (
       <Panel>
         <h2>Documents</h2>
+        {data.files.length === 0 && <p className="admin-hint">No documents have been uploaded.</p>}
         <ul className="file-list">
           {data.files.map((f) => (
             <li key={f.id} className="file-row">
@@ -256,7 +269,7 @@ const AgreementDetail = () => {
       </Panel>
       )}
 
-      <Panel>
+      {curTab === "history" && <Panel>
         <h2>History</h2>
         <ul className="timeline">
           {data.events.map((e) => (
@@ -270,7 +283,7 @@ const AgreementDetail = () => {
             </li>
           ))}
         </ul>
-      </Panel>
+      </Panel>}
 
       {/* ---------- dialogs ---------- */}
       <FormDialog

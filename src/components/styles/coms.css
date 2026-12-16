@@ -317,3 +317,4 @@
 @media (max-width: 600px) {
   .dd-list li .MuiButton-root { flex: 1 1 auto; }
 }
+.admin-head + .record-tabs { margin-top: 16px; }

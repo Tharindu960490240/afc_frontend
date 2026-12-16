@@ -9,7 +9,7 @@ import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
 import Typography from "@mui/material/Typography";
-import { Badge, Btn, CheckField, Field, TONE_BY_STATUS } from "../../ui";
+import { Badge, Btn, CheckField, Field, Panel, TONE_BY_STATUS } from "../../ui";
 
 // 12 Nov 2026
 const toDate = (value) => {
@@ -376,12 +376,14 @@ export const AgreementSteps = ({ status }) => {
   const current = STEP_INDEX[status] ?? 0;
   const finished = status === "active";
   return (
-    <Stepper activeStep={finished ? STEPS.length : current} alternativeLabel aria-label="Agreement progress" sx={{ mb: 2 }}>
+    <Panel className="record-tabs">
+    <Stepper activeStep={finished ? STEPS.length : current} alternativeLabel aria-label="Agreement progress" sx={{ mb: 0 }}>
       {STEPS.map((label) => (
         <Step key={label}>
           <StepLabel>{label}</StepLabel>
         </Step>
       ))}
     </Stepper>
+    </Panel>
   );
 };

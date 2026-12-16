@@ -89,12 +89,12 @@ const ApplicationSettings = ({ role }) => {
         <p>The wording agents and students see, the documents an application needs, and the forms agents can download. Change them here when AFC updates its documents. Applications already submitted keep their answers.</p>
       </div>
 
-      <div style={{ marginBottom: 16 }}>
+      <Panel className="record-tabs">
         <TabBar label="Application settings sections" value={tab} onChange={setTab} tabs={[
-          { value: "wording", label: "Wording and timing" }, { value: "emails", label: "Emails" }, { value: "letter", label: "Letter: details" }, { value: "covering", label: "Covering letter" }, { value: "accepting", label: "Accepting the offer" }, { value: "terms", label: "Terms" }, { value: "voe", label: "VoE" },
-          { value: "english", label: "English evidence" }, { value: "points", label: "Points to confirm" }, { value: "documents", label: "Documents needed" }, { value: "forms", label: "Downloadable forms" },
+          { value: "wording", label: "Wording" }, { value: "emails", label: "Emails" }, { value: "letter", label: "Letter" }, { value: "covering", label: "Cover letter" }, { value: "accepting", label: "Accepting" }, { value: "terms", label: "Terms" }, { value: "voe", label: "VoE" },
+          { value: "english", label: "English" }, { value: "points", label: "Points" }, { value: "documents", label: "Documents" }, { value: "forms", label: "Forms" },
         ]} />
-      </div>
+      </Panel>
 
       {tab === "wording" && <Panel>
         <h2 style={{ marginTop: 0 }}>Wording and timing</h2>

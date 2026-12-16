@@ -169,8 +169,9 @@ const MyAgreement = ({ role }) => {
       )}
 
       {!loading && shown && (
+        <>
+        <AgreementSteps status={stepStatus} />
         <Panel>
-          <AgreementSteps status={stepStatus} />
           <h2>{shown.title}</h2>
 
           {open?.status === "rejected" && (
@@ -284,6 +285,7 @@ const MyAgreement = ({ role }) => {
             </p>
           )}
         </Panel>
+        </>
       )}
 
       {/* ---------- finished documents ---------- */}

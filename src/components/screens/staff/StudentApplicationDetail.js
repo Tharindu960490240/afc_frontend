@@ -164,10 +164,14 @@ const StudentApplicationDetail = ({ role }) => {
     <div className="admin-page">
       <Link to="/coms/applications" className="admin-back"><ArrowBack fontSize="small" /> Student applications</Link>
       <div className="admin-head">
-        <h1>{app.ref_no} <Badge tone={st.tone} label={st.label} /> {due && <Badge tone={due.tone} label={due.text} />}</h1>
-        <p>
-          {name} · {app.course_code} {app.course_name}{app.course_specialisation ? ` (${app.course_specialisation})` : ""} · {app.campus_name} · starts {app.commencement_date ? formatDate(app.commencement_date) : "-"}
-          <br />Submitted by {app.agent ? <Link to={`/coms/agents/${app.agent.id}`}>{app.agent.legal_name}</Link> : app.agent_name}{app.submitted_at ? ` on ${formatDateTime(app.submitted_at)}` : ""}.
+        <h1>{name}</h1>
+        <div className="record-head">
+          <Badge tone={st.tone} label={st.label} />
+          {due && <Badge tone={due.tone} label={due.text} />}
+          <span className="cell-sub">{app.ref_no} · {app.course_code} {app.course_name}{app.course_specialisation ? ` (${app.course_specialisation})` : ""} · {app.campus_name} · starts {app.commencement_date ? formatDate(app.commencement_date) : "-"}</span>
+        </div>
+        <p className="cell-sub" style={{ margin: "6px 0 0" }}>
+          Submitted by {app.agent ? <Link to={`/coms/agents/${app.agent.id}`}>{app.agent.legal_name}</Link> : app.agent_name}{app.submitted_at ? ` on ${formatDateTime(app.submitted_at)}` : ""}.
           {app.assessment_due ? ` Assessment due ${formatDate(app.assessment_due)}.` : ""}
         </p>
       </div>
@@ -188,12 +192,15 @@ const StudentApplicationDetail = ({ role }) => {
       {app.decision && <Notice severity={app.decision === "not_offered" ? "info" : "success"} sx={{ mb: 1 }}>{app.decision === "offer" ? "Decision: approved. An offer will be made." : app.decision === "alternate_offer" ? `Decision: alternate offer. ${app.decision_reason || ""}` : `Decision: rejected. ${app.decision_reason || ""}`}</Notice>}
 
       {app.can_assess && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-          {app.status === "received" && <Btn kind="primary" size="medium" disabled={busy} onClick={() => run(() => startReview(id), "Review started.")}>Start review</Btn>}
-          <Btn size="medium" onClick={() => { setForm({}); setDialog("info"); }}>Ask the agent for more</Btn>
-          <Btn kind="primary" size="medium" onClick={() => { setForm({ decision: "offer" }); setDialog("decision"); }}>Record the decision</Btn>
-          <Btn kind="danger" size="medium" onClick={() => { setForm({}); setDialog("withdraw"); }}>Withdraw</Btn>
-        </div>
+        <Panel>
+          <h2>Actions</h2>
+          <div className="action-row">
+            {app.status === "received" && <Btn kind="primary" disabled={busy} onClick={() => run(() => startReview(id), "Review started.")}>Start review</Btn>}
+            <Btn onClick={() => { setForm({}); setDialog("info"); }}>Ask the agent for more</Btn>
+            <Btn kind="primary" onClick={() => { setForm({ decision: "offer" }); setDialog("decision"); }}>Record the decision</Btn>
+            <Btn kind="danger" onClick={() => { setForm({}); setDialog("withdraw"); }}>Withdraw</Btn>
+          </div>
+        </Panel>
       )}
       {!app.can_assess && !["decision_made", "coe_issued", "withdrawn"].includes(app.status) && app.status !== "info_requested" && (
         <Notice severity="info" sx={{ mb: 2 }}>You can read this application. Only Admissions, the Director and the Administrator can assess it.</Notice>
@@ -213,7 +220,7 @@ const StudentApplicationDetail = ({ role }) => {
         ];
         const first = hasLetter && ["decision_made", "coe_issued"].includes(app.status) ? "letter" : "documents";
         const cur = tabs.some((t) => t.value === tab) ? tab : first;
-        return <div style={{ marginBottom: 16 }}><TabBar label="Application sections" value={cur} onChange={setTab} tabs={tabs} /></div>;
+        return <Panel className="record-tabs"><TabBar label="Application sections" value={cur} onChange={setTab} tabs={tabs} /></Panel>;
       })()}
 
       {tabShown("letter") && (app.letter || app.can_prepare_letter || app.payment || app.coe) && (

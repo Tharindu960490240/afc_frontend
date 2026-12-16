@@ -17,7 +17,7 @@ import {
   discardApplication, downloadApplicationDocument, downloadOutput, downloadStudentForm, getApplication, getFormConfig, removeApplicationDocument,
   saveApplication, submitApplication, uploadApplicationDocument,
 } from "../../../services/studentApplicationService";
-import { Badge, Btn, CheckField, Field, Notice, Panel } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, TabBar } from "../../ui";
 import { FINAL_SECTIONS, STEPS, STEP_OF, YES_NO, getIn, prune, setIn } from "./studentFormSteps";
 import { STATUS, stageBadge } from "./StudentApplications";
 
@@ -35,6 +35,7 @@ const StudentApplicationForm = ({ role }) => {
   const [data, setData] = useState({});
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
+  const [viewTab, setViewTab] = useState("status");
   const [busy, setBusy] = useState(false);
   const [docKind, setDocKind] = useState("");
   const [docLabel, setDocLabel] = useState("");
@@ -230,11 +231,13 @@ const StudentApplicationForm = ({ role }) => {
   const st = stageBadge(app);
   const header = (
     <div className="admin-head">
-      <h1>{app.ref_no ? `Application ${app.ref_no}` : "New student application"} <Badge tone={st.tone} label={st.label} /></h1>
-      <p>
-        {[app.student_given_names, app.student_surname].filter(Boolean).join(" ") || "Student not named yet"}
-        {app.course_name ? ` · ${app.course_code || ""} ${app.course_name}` : ""}{app.campus_name ? ` · ${app.campus_name}` : ""}
-      </p>
+      <h1>{[app.student_given_names, app.student_surname].filter(Boolean).join(" ") || "New student application"}</h1>
+      <div className="record-head">
+        <Badge tone={st.tone} label={st.label} />
+        <span className="cell-sub">
+          {app.ref_no ? `${app.ref_no} · ` : ""}{app.course_name ? `${app.course_code || ""} ${app.course_name}` : "Course not chosen yet"}{app.campus_name ? ` · ${app.campus_name}` : ""}
+        </span>
+      </div>
     </div>
   );
 
@@ -274,32 +277,40 @@ const StudentApplicationForm = ({ role }) => {
       <div className="admin-page">
         <Link to="/agent/applications" className="admin-back"><ArrowBack fontSize="small" /> Student applications</Link>
         {header}
-        <Panel>
-          <h2 style={{ marginTop: 0 }}>Where this stands</h2>
-          <p className="app-hint">
-            {app.submitted_at ? `Submitted ${formatDateTime(app.submitted_at)}. ` : ""}
-            {app.assessment_due && !["decision_made", "coe_issued", "withdrawn"].includes(app.status) ? `AFC aims to assess it by ${formatDate(app.assessment_due)}.` : ""}
-          </p>
-          {app.decision_reason && <Notice severity="info" sx={{ mb: 1 }}>{app.decision_reason}</Notice>}
-          {app.outputs && app.outputs.length > 0 && (
-            <>
-              <h3>From AFC</h3>
-              <ul className="dd-list">
-                {app.outputs.map((o) => (
-                  <li key={o.kind}><span style={{ flex: 1 }}><strong>{o.label}</strong>{o.at && <small>{formatDate(o.at)}</small>}</span><Btn kind="primary" onClick={() => downloadOutput(id, o.kind, `${o.label}.pdf`)}>Download</Btn></li>
-                ))}
-              </ul>
-            </>
-          )}
-          <h3>Documents</h3>
-          {docList}
-          <h3>History</h3>
-          <ul className="dd-list">
-            {app.history.map((h) => (
-              <li key={h.id}><span style={{ flex: 1 }}><strong>{(STATUS[h.to_status] || { label: h.to_status }).label}</strong>{h.note && <small>{h.note}</small>}</span><small>{formatDateTime(h.created_at)}</small></li>
-            ))}
-          </ul>
+        <Panel className="record-tabs">
+          <TabBar label="Application sections" value={viewTab} onChange={setViewTab} tabs={[{ value: "status", label: "Where this stands" }, { value: "documents", label: "Documents" }, { value: "history", label: "History" }]} />
         </Panel>
+        {viewTab === "status" && (
+          <Panel>
+            <h2 style={{ marginTop: 0 }}>Where this stands</h2>
+            <p className="app-hint">
+              {app.submitted_at ? `Submitted ${formatDateTime(app.submitted_at)}. ` : ""}
+              {app.assessment_due && !["decision_made", "coe_issued", "withdrawn"].includes(app.status) ? `AFC aims to assess it by ${formatDate(app.assessment_due)}.` : ""}
+            </p>
+            {app.decision_reason && <Notice severity="info" sx={{ mb: 1 }}>{app.decision_reason}</Notice>}
+            {app.outputs && app.outputs.length > 0 && (
+              <>
+                <h3>From AFC</h3>
+                <ul className="dd-list">
+                  {app.outputs.map((o) => (
+                    <li key={o.kind}><span style={{ flex: 1 }}><strong>{o.label}</strong>{o.at && <small>{formatDate(o.at)}</small>}</span><Btn kind="primary" onClick={() => downloadOutput(id, o.kind, `${o.label}.pdf`)}>Download</Btn></li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Panel>
+        )}
+        {viewTab === "documents" && <Panel><h2 style={{ marginTop: 0 }}>Documents</h2>{docList}</Panel>}
+        {viewTab === "history" && (
+          <Panel>
+            <h2 style={{ marginTop: 0 }}>History</h2>
+            <ul className="dd-list">
+              {app.history.map((h) => (
+                <li key={h.id}><span style={{ flex: 1 }}><strong>{(STATUS[h.to_status] || { label: h.to_status }).label}</strong>{h.note && <small>{h.note}</small>}</span><small>{formatDateTime(h.created_at)}</small></li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
       </div>
     );
@@ -318,7 +329,8 @@ const StudentApplicationForm = ({ role }) => {
       {!cfg.can_submit && <Notice severity="warning" sx={{ mb: 2 }}>{cfg.blocked_reason} You can read the form but not submit it yet.</Notice>}
       {infoNote && <Notice severity="warning" sx={{ mb: 2 }} title="AFC needs more information">{infoNote.note}</Notice>}
 
-      <Stepper activeStep={step} alternativeLabel nonLinear className="app-steps" aria-label="Progress" sx={{ mb: 2.5 }}>
+      <Panel className="record-tabs">
+      <Stepper activeStep={step} alternativeLabel nonLinear className="app-steps" aria-label="Progress" sx={{ mb: 0 }}>
         {titles.map((t, n) => (
           <Step key={t} completed={n < step && !stepHasError(n)}>
             <StepButton onClick={() => go(n)} disabled={busy} optional={stepHasError(n) ? <span style={{ color: "#b3261e", fontSize: 12 }}>Check this step</span> : null}>
@@ -327,6 +339,7 @@ const StudentApplicationForm = ({ role }) => {
           </Step>
         ))}
       </Stepper>
+      </Panel>
       <p className="app-step-mobile">
         Step {step + 1} of {titles.length}: <strong>{titles[step]}</strong>
       </p>
