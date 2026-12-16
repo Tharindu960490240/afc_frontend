@@ -45,7 +45,7 @@ import {
   updateAgentPerson,
   updateAgentRecord,
 } from "../../../services/comsService";
-import { Badge, Btn, CheckField, Field, Notice, Panel, TONE_BY_STATUS, TabBar, TableCell, TableRow, DataTable } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, TONE_BY_STATUS, TabbedPanel, TableCell, TableRow, DataTable } from "../../ui";
 
 const TABS = [
   { key: "overview", label: "Overview" },
@@ -437,9 +437,7 @@ const AgentRecord = ({ role, user }) => {
       </Panel>
 
       {/* ---------- tabs ---------- */}
-      <Panel className="record-tabs">
-        <TabBar label="Agent record sections" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ value: t.key, label: t.label }))} />
-      </Panel>
+      <TabbedPanel label="Agent record sections" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ value: t.key, label: t.label }))}>
 
       {tab === "overview" && (
         <>
@@ -761,6 +759,7 @@ const AgentRecord = ({ role, user }) => {
           )}
         </Panel>
       )}
+      </TabbedPanel>
 
       {/* ---------- dialogs ---------- */}
       <FormDialog

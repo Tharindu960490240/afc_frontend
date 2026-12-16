@@ -318,3 +318,10 @@
   .dd-list li .MuiButton-root { flex: 1 1 auto; }
 }
 .admin-head + .record-tabs { margin-top: 16px; }
+
+/* a page heading that ends with badges or a detail line keeps a gap before the first card */
+.admin-head > .record-head:last-child,
+.admin-head > p.cell-sub:last-child { margin-bottom: 16px; }
+.admin-head > .record-head:not(:last-child) { margin-bottom: 6px; }
+.admin-head p a { color: var(--link-color); font-weight: 600; text-decoration: none; }
+.admin-head p a:hover { color: var(--link-hover-color); text-decoration: underline; }

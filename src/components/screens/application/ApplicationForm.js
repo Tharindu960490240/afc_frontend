@@ -1148,13 +1148,13 @@ const ApplicationForm = ({ mode, initial, onSubmit, accountEmail }) => {
 
   return (
     <div className="app-form" ref={top}>
-      <Panel className="record-tabs">
+      <Panel className="tabbed-panel">
       <Stepper
         activeStep={step}
         alternativeLabel
         className="app-steps"
         aria-label="Progress"
-        sx={{ mb: 0 }}
+        sx={{ mb: 2.5 }}
       >
         {steps.map((s) => (
           <Step key={s.key}>
@@ -1162,7 +1162,6 @@ const ApplicationForm = ({ mode, initial, onSubmit, accountEmail }) => {
           </Step>
         ))}
       </Stepper>
-      </Panel>
       <p className="app-step-mobile">
         Step {step + 1} of {steps.length}: <strong>{steps[step].title}</strong>
       </p>
@@ -1173,6 +1172,7 @@ const ApplicationForm = ({ mode, initial, onSubmit, accountEmail }) => {
         </Notice>
       )}
       <div className="app-body">{body}</div>
+      </Panel>
 
       <div className="app-actions">
         <Btn size="medium" onClick={back} disabled={step === 0 || busy}>

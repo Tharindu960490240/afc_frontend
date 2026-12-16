@@ -11,7 +11,7 @@ import {
   downloadStudentForm, getApplicationSettings, saveApplicationSettings, saveDocumentTypes, toggleStudentForm, uploadStudentForm,
 } from "../../../services/studentApplicationService";
 import { getHomeRoute } from "../../../const/roles";
-import { Badge, Btn, CheckField, Field, Notice, Panel, TabBar } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, TabbedPanel } from "../../ui";
 
 const FIELDS = ["student_name", "ref_no", "course", "cricos_code", "campus", "start_date", "duration_weeks", "tuition_fee", "material_fee", "enrolment_fee", "total_fee", "conditions", "signer_name", "signer_title", "first_name", "student_address", "date", "date_of_birth", "passport_number", "coe_number"];
 
@@ -89,12 +89,10 @@ const ApplicationSettings = ({ role }) => {
         <p>The wording agents and students see, the documents an application needs, and the forms agents can download. Change them here when AFC updates its documents. Applications already submitted keep their answers.</p>
       </div>
 
-      <Panel className="record-tabs">
-        <TabBar label="Application settings sections" value={tab} onChange={setTab} tabs={[
+      <TabbedPanel label="Application settings sections" value={tab} onChange={setTab} tabs={[
           { value: "wording", label: "Wording" }, { value: "emails", label: "Emails" }, { value: "letter", label: "Letter" }, { value: "covering", label: "Cover letter" }, { value: "accepting", label: "Accepting" }, { value: "terms", label: "Terms" }, { value: "voe", label: "VoE" },
           { value: "english", label: "English" }, { value: "points", label: "Points" }, { value: "documents", label: "Documents" }, { value: "forms", label: "Forms" },
-        ]} />
-      </Panel>
+        ]}>
 
       {tab === "wording" && <Panel>
         <h2 style={{ marginTop: 0 }}>Wording and timing</h2>
@@ -256,6 +254,7 @@ const ApplicationSettings = ({ role }) => {
           <div style={{ marginTop: 10 }}><Btn kind="primary" size="medium" disabled={busy} onClick={sendForm}>Add the form</Btn></div>
         </div>
       </Panel>}
+      </TabbedPanel>
       <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
     </div>
   );

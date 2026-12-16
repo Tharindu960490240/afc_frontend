@@ -18,7 +18,7 @@ import {
 import { STATUS } from "../agent/StudentApplications";
 import { STEPS, getIn } from "../agent/studentFormSteps";
 import { dueLabel } from "./StudentApplicationQueue";
-import { Badge, Btn, Field, Notice, Panel, TabBar } from "../../ui";
+import { Badge, Btn, Field, Notice, Panel, TabBar, TabbedPanel } from "../../ui";
 
 const DOC_TONE = { received: "warning", accepted: "success", needs_update: "danger", missing: "neutral" };
 const DOC_LABEL = { received: "To check", accepted: "Accepted", needs_update: "Needs updating", missing: "Not uploaded" };
@@ -160,6 +160,15 @@ const StudentApplicationDetail = ({ role }) => {
   const curTab = tab || (hasLetterTab && ["decision_made", "coe_issued"].includes(app.status) ? "letter" : "documents");
   const tabShown = (k) => (k === "letter" && !hasLetterTab ? false : curTab === k || (curTab === "letter" && !hasLetterTab && k === "documents"));
 
+  const docWait = (app.documents || []).filter((d) => d.status === "received").length;
+  const appTabs = [
+    { value: "documents", label: `Documents${docWait ? ` (${docWait} to check)` : ""}` },
+    ...(hasLetterTab ? [{ value: "letter", label: "Letter, payment and CoE" }] : []),
+    { value: "answers", label: "Student details" },
+    { value: "notes", label: `Notes${notes.length ? ` (${notes.length})` : ""}` },
+    { value: "history", label: "History" },
+  ];
+
   return (
     <div className="admin-page">
       <Link to="/coms/applications" className="admin-back"><ArrowBack fontSize="small" /> Student applications</Link>
@@ -170,7 +179,7 @@ const StudentApplicationDetail = ({ role }) => {
           {due && <Badge tone={due.tone} label={due.text} />}
           <span className="cell-sub">{app.ref_no} · {app.course_code} {app.course_name}{app.course_specialisation ? ` (${app.course_specialisation})` : ""} · {app.campus_name} · starts {app.commencement_date ? formatDate(app.commencement_date) : "-"}</span>
         </div>
-        <p className="cell-sub" style={{ margin: "6px 0 0" }}>
+        <p className="cell-sub" style={{ margin: "6px 0 16px" }}>
           Submitted by {app.agent ? <Link to={`/coms/agents/${app.agent.id}`}>{app.agent.legal_name}</Link> : app.agent_name}{app.submitted_at ? ` on ${formatDateTime(app.submitted_at)}` : ""}.
           {app.assessment_due ? ` Assessment due ${formatDate(app.assessment_due)}.` : ""}
         </p>
@@ -208,23 +217,10 @@ const StudentApplicationDetail = ({ role }) => {
       {app.status === "info_requested" && <Notice severity="info" sx={{ mb: 2 }}>Waiting for the agent to reply. It comes back to review when they submit again.</Notice>}
 
 
-      {(() => {
-        const hasLetter = !!(app.letter || app.can_prepare_letter || app.payment || app.coe);
-        const docWait = (app.documents || []).filter((d) => d.status === "received").length;
-        const tabs = [
-          { value: "documents", label: `Documents${docWait ? ` (${docWait} to check)` : ""}` },
-          ...(hasLetter ? [{ value: "letter", label: "Letter, payment and CoE" }] : []),
-          { value: "answers", label: "Student details" },
-          { value: "notes", label: `Notes${notes.length ? ` (${notes.length})` : ""}` },
-          { value: "history", label: "History" },
-        ];
-        const first = hasLetter && ["decision_made", "coe_issued"].includes(app.status) ? "letter" : "documents";
-        const cur = tabs.some((t) => t.value === tab) ? tab : first;
-        return <Panel className="record-tabs"><TabBar label="Application sections" value={cur} onChange={setTab} tabs={tabs} /></Panel>;
-      })()}
+      <TabbedPanel label="Application sections" value={curTab} onChange={setTab} tabs={appTabs}>
 
       {tabShown("letter") && (app.letter || app.can_prepare_letter || app.payment || app.coe) && (
-        <Panel style={{ marginBottom: 16 }}>
+        <Panel>
           <h2 style={{ marginTop: 0 }}>Letter of Offer, payment and CoE</h2>
           {versions.length > 1 && (
             <details style={{ marginBottom: 8 }}>
@@ -326,7 +322,7 @@ const StudentApplicationDetail = ({ role }) => {
         <Answers app={app} />
       </Panel>}
 
-      {tabShown("notes") && <Panel style={{ marginBottom: 16 }}>
+      {tabShown("notes") && <Panel>
         <h2 style={{ marginTop: 0 }}>Staff notes</h2>
         <p className="app-hint">Only AFC staff can see these. The agent never does.</p>
         <Field label="Add a note" multiline rows={2} value={noteText} inputProps={{ maxLength: 3000 }} onChange={(e) => setNoteText(e.target.value)} />
@@ -360,6 +356,7 @@ const StudentApplicationDetail = ({ role }) => {
           ))}
         </ul>
       </Panel>}
+      </TabbedPanel>
 
       <FormDialog open={dialog === "info"} title="Ask the agent for more" intro="The agent is emailed and can change the application and submit it again. The 5-day clock keeps running from the original date." submitLabel={busy ? "Sending..." : "Send to the agent"} onSubmit={submitDialog} onCancel={close}>
         <Field label="What do you need?" multiline rows={4} value={form.note || ""} error={errors.note} inputProps={{ maxLength: 3000 }} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />

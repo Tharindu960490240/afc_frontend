@@ -17,7 +17,7 @@ import {
   discardApplication, downloadApplicationDocument, downloadOutput, downloadStudentForm, getApplication, getFormConfig, removeApplicationDocument,
   saveApplication, submitApplication, uploadApplicationDocument,
 } from "../../../services/studentApplicationService";
-import { Badge, Btn, CheckField, Field, Notice, Panel, TabBar } from "../../ui";
+import { Badge, Btn, CheckField, Field, Notice, Panel, TabbedPanel } from "../../ui";
 import { FINAL_SECTIONS, STEPS, STEP_OF, YES_NO, getIn, prune, setIn } from "./studentFormSteps";
 import { STATUS, stageBadge } from "./StudentApplications";
 
@@ -277,9 +277,7 @@ const StudentApplicationForm = ({ role }) => {
       <div className="admin-page">
         <Link to="/agent/applications" className="admin-back"><ArrowBack fontSize="small" /> Student applications</Link>
         {header}
-        <Panel className="record-tabs">
-          <TabBar label="Application sections" value={viewTab} onChange={setViewTab} tabs={[{ value: "status", label: "Where this stands" }, { value: "documents", label: "Documents" }, { value: "history", label: "History" }]} />
-        </Panel>
+        <TabbedPanel label="Application sections" value={viewTab} onChange={setViewTab} tabs={[{ value: "status", label: "Where this stands" }, { value: "documents", label: "Documents" }, { value: "history", label: "History" }]}>
         {viewTab === "status" && (
           <Panel>
             <h2 style={{ marginTop: 0 }}>Where this stands</h2>
@@ -311,6 +309,7 @@ const StudentApplicationForm = ({ role }) => {
             </ul>
           </Panel>
         )}
+        </TabbedPanel>
         <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
       </div>
     );
@@ -329,8 +328,14 @@ const StudentApplicationForm = ({ role }) => {
       {!cfg.can_submit && <Notice severity="warning" sx={{ mb: 2 }}>{cfg.blocked_reason} You can read the form but not submit it yet.</Notice>}
       {infoNote && <Notice severity="warning" sx={{ mb: 2 }} title="AFC needs more information">{infoNote.note}</Notice>}
 
-      <Panel className="record-tabs">
-      <Stepper activeStep={step} alternativeLabel nonLinear className="app-steps" aria-label="Progress" sx={{ mb: 0 }}>
+      {Object.keys(errors).length > 0 && (
+        <Notice severity="error" sx={{ mb: 2 }} title="Please check these answers">
+          {errors.documents ? `${errors.documents}. ` : ""}Boxes that need attention are marked on each step.
+        </Notice>
+      )}
+
+      <Panel className="tabbed-panel">
+      <Stepper activeStep={step} alternativeLabel nonLinear className="app-steps" aria-label="Progress" sx={{ mb: 2.5 }}>
         {titles.map((t, n) => (
           <Step key={t} completed={n < step && !stepHasError(n)}>
             <StepButton onClick={() => go(n)} disabled={busy} optional={stepHasError(n) ? <span style={{ color: "#b3261e", fontSize: 12 }}>Check this step</span> : null}>
@@ -339,16 +344,9 @@ const StudentApplicationForm = ({ role }) => {
           </Step>
         ))}
       </Stepper>
-      </Panel>
       <p className="app-step-mobile">
         Step {step + 1} of {titles.length}: <strong>{titles[step]}</strong>
       </p>
-
-      {Object.keys(errors).length > 0 && (
-        <Notice severity="error" sx={{ mb: 2 }} title="Please check these answers">
-          {errors.documents ? `${errors.documents}. ` : ""}Boxes that need attention are marked on each step.
-        </Notice>
-      )}
 
       <Panel>
         {!last && (
@@ -413,6 +411,7 @@ const StudentApplicationForm = ({ role }) => {
           {!last && <Btn kind="primary" size="medium" disabled={busy} onClick={() => go(step + 1)}>{busy ? "Saving..." : "Save and continue"}</Btn>}
           {last && <Btn kind="primary" size="medium" disabled={busy || !cfg.can_submit} onClick={submit}>{busy ? "Working..." : "Submit to AFC"}</Btn>}
         </div>
+      </Panel>
       </Panel>
       <CustomSnackbar open={snackbar.open} message={snackbar.message} severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))} />
     </div>

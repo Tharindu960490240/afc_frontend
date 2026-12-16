@@ -27,7 +27,7 @@ import {
   downloadAgreementFile,
   downloadAgreementPdf,
 } from "../../../services/agreementService";
-import { Btn, Field, Notice, Panel, TabBar } from "../../ui";
+import { Btn, Field, Notice, Panel, TabbedPanel } from "../../ui";
 
 const todayText = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
 
@@ -231,13 +231,11 @@ const AgreementDetail = () => {
         </div>
       </Panel>
 
-      <Panel className="record-tabs">
-        <TabBar label="Agreement sections" value={curTab} onChange={setTab} tabs={[
-          ...(data.in_portal ? [{ value: "agreement", label: "Agreement" }] : []),
-          { value: "documents", label: `Documents${data.files.length ? ` (${data.files.length})` : ""}` },
-          { value: "history", label: "History" },
-        ]} />
-      </Panel>
+      <TabbedPanel label="Agreement sections" value={curTab} onChange={setTab} tabs={[
+        ...(data.in_portal ? [{ value: "agreement", label: "Agreement" }] : []),
+        { value: "documents", label: `Documents${data.files.length ? ` (${data.files.length})` : ""}` },
+        { value: "history", label: "History" },
+      ]}>
 
       {curTab === "agreement" && data.in_portal && (
         <Panel>
@@ -284,6 +282,7 @@ const AgreementDetail = () => {
           ))}
         </ul>
       </Panel>}
+      </TabbedPanel>
 
       {/* ---------- dialogs ---------- */}
       <FormDialog

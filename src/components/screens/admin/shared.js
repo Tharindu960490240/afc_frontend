@@ -376,7 +376,7 @@ export const AgreementSteps = ({ status }) => {
   const current = STEP_INDEX[status] ?? 0;
   const finished = status === "active";
   return (
-    <Panel className="record-tabs">
+    <Panel style={{ marginBottom: 16 }}>
     <Stepper activeStep={finished ? STEPS.length : current} alternativeLabel aria-label="Agreement progress" sx={{ mb: 0 }}>
       {STEPS.map((label) => (
         <Step key={label}>
